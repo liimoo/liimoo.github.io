@@ -49,16 +49,17 @@
 <link rel="stylesheet" href="/quiz/quiz.css?v=20261026-discovery">
 </head><body>
 <header class="site-header"><div class="container"><a class="brand" href="/">🗾 日本地図 都市パズル</a>
-<nav aria-label="サイトメニュー"><a href="/quiz/">ご当地クイズ</a> <a href="/play/">地図パズル</a> <a href="/event/">対抗戦</a></nav></div></header>
+<nav aria-label="サイトメニュー"><a href="/quiz/">ご当地クイズ</a> <a href="/play/">地図パズル</a> <a href="/event/">対抗戦</a> </nav></div></header>
 <main class="container"><nav class="breadcrumb" aria-label="現在地"><a href="/">ホーム</a> / <a href="/quiz/">ご当地クイズ</a> / 沖縄県</nav>
 <header class="hero"><p class="eyebrow">地元の「知ってる！」を試そう</p>
 <h1>沖縄県のご当地クイズ</h1><p class="lead">名物も、歴史も、意外な名所も。あなたは何問わかる？</p>
-<p>アプリ公式の選択式 91問 · 5段階の難易度 · 無料・登録不要</p></header>
+<p>アプリ公式の選択式 91問 · 5段階の難易度 · 無料・登録不要</p>
+<p><a href="#quiz-app">アプリで今日の5問・全国せいはに挑戦する ↓</a></p></header>
 <section id="quiz-player" hidden></section>
 <template id="quiz-result-promo"><aside class="jm-app-promo jm-app-promo--compact" data-promo-placement="quiz_result" aria-label="日本地図 都市パズルのストア案内">
 <picture class="jm-app-promo-brand"><source srcset="/assets/japanmap/logo.webp" type="image/webp">
 <img class="jm-app-promo-logo" src="/assets/japanmap/logo.png" alt="日本地図 都市パズル" width="1280" height="560" loading="lazy" decoding="async"></picture>
-<p class="jm-app-promo-title">次はアプリで、地図にも挑戦。</p><p class="jm-app-promo-description">地図から答えるご当地クイズや市区町村パズルも。毎月1日〜25日は都道府県対抗戦を開催。</p>
+<p class="jm-app-promo-title">クイズの続きはアプリで。</p><p class="jm-app-promo-description">アプリなら「今日の5問」、まちがえた問題の復習、全国せいはマップ、地図から答えるクイズも楽しめます。</p>
 <div class="jm-app-promo-stores">
 <a class="jm-app-promo-badge" href="https://apps.apple.com/jp/app/id6777826991" aria-label="App Storeで見る">
 <img src="/assets/japanmap/appstore_badge.svg" alt="App Storeでダウンロード" width="131" height="48" loading="lazy" decoding="async"></a>
@@ -69,11 +70,10 @@
 </div></aside><p class="muted">Web版の解答結果は、アプリの記録・ランキング・対抗戦には反映されません。</p></template>
 <noscript><p class="card">クイズを遊ぶにはJavaScriptを有効にしてください。下の「問題と答えで復習する」はそのまま読めます。</p></noscript>
 <p class="muted">まずは入門からどうぞ。地図から選ぶ問題はアプリで遊べます。</p>
-<section class="card question-preview"><h2>沖縄県クイズの問題例</h2><p>沖縄県の郷土料理や伝統文化、海と島の自然を入口に楽しむ入門編です。知っていることから気軽に挑戦して、地域の魅力に触れてみましょう。</p><ul><li>ゴーヤーと豆腐などを炒めた、沖縄の家庭料理は？</li><li>小麦粉の麺に豚肉をのせた、沖縄の郷土の麺料理は？</li></ul><p>答えが気になったら、まずは入門に挑戦。選択肢から答えると、その場で正解が分かります。</p><a href="#quiz-player">この県のクイズに挑戦する ↑</a></section>
-<aside class="jm-app-promo" data-promo-placement="quiz_content" aria-label="日本地図 都市パズルのストア案内">
+<div id="quiz-app"><aside class="jm-app-promo" data-promo-placement="quiz_content" aria-label="日本地図 都市パズルのストア案内">
 <picture class="jm-app-promo-brand"><source srcset="/assets/japanmap/logo.webp" type="image/webp">
 <img class="jm-app-promo-logo" src="/assets/japanmap/logo.png" alt="日本地図 都市パズル" width="1280" height="560" loading="lazy" decoding="async"></picture>
-<p class="jm-app-promo-title">次はアプリで、地図にも挑戦。</p><p class="jm-app-promo-description">地図から答えるご当地クイズや市区町村パズルも。毎月1日〜25日は都道府県対抗戦を開催。</p>
+<p class="jm-app-promo-title">毎日5問、日本をもっと知ろう。</p><p class="jm-app-promo-description">アプリなら「今日の5問」、まちがえた問題の復習、全国せいはマップ、地図から答えるクイズも楽しめます。</p>
 <div class="jm-app-promo-stores">
 <a class="jm-app-promo-badge" href="https://apps.apple.com/jp/app/id6777826991" aria-label="App Storeで見る">
 <img src="/assets/japanmap/appstore_badge.svg" alt="App Storeでダウンロード" width="131" height="48" loading="lazy" decoding="async"></a>
@@ -81,7 +81,8 @@
 <img src="/assets/japanmap/googleplay_badge_hero.png" alt="Google Playで手に入れよう" width="162" height="48" loading="lazy" decoding="async"></a>
 <a class="jm-app-promo-badge jm-app-promo-steam" href="https://store.steampowered.com/app/4966740/" aria-label="Steamで見る（PC版）">
 <img src="/assets/japanmap/steam_logo.svg" alt="Steam" width="100" height="30" loading="lazy" decoding="async"></a>
-</div></aside><p class="muted">Web版の解答結果は、アプリの記録・ランキング・対抗戦には反映されません。</p>
+</div></aside><p class="muted">Web版の解答結果は、アプリの記録・ランキング・対抗戦には反映されません。</p></div>
+<section class="card question-preview"><h2>沖縄県クイズの問題例</h2><p>沖縄県の郷土料理や伝統文化、海と島の自然を入口に楽しむ入門編です。知っていることから気軽に挑戦して、地域の魅力に触れてみましょう。</p><ul><li>ゴーヤーと豆腐などを炒めた、沖縄の家庭料理は？</li><li>小麦粉の麺に豚肉をのせた、沖縄の郷土の麺料理は？</li></ul><p>答えが気になったら、まずは入門に挑戦。選択肢から答えると、その場で正解が分かります。</p><a href="#quiz-player">この県のクイズに挑戦する ↑</a></section>
 <section class="related-links"><h2>沖縄県をもっと知る</h2>
 <a href="/play/pref-okinawa/">沖縄県の地図パズル</a>
 <a href="/pref/okinawa.html">市区町村・県の豆知識</a>
