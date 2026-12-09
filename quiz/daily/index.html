@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google tag (gtag.js) — GA4(アクセス解析) ＋ Google広告 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DP16PC4C8J"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-18330119849');
+  gtag('config', 'G-DP16PC4C8J');
+
+  // ストアへ出ていくクリックを数える。
+  // ⚠ これが無いと「LP → ストア」の歩留まりが一切分からない。着地ページごとの
+  //   良し悪しを比べられず、SNSの誘導先を勘で決めることになる（実際そうなっていた）。
+  // ⚠ GA4 の拡張計測(outbound click)任せにしない。イベント名が page ごとに
+  //   混ざって比較しづらいので、store_click として明示的に送る。
+  // ⚠ キャプチャ段階(true)で拾う。途中で伝播を止める実装があっても取りこぼさない。
+  // ⚠ 同じタブで遷移するが、gtag は sendBeacon で送るので離脱しても届く。
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var a = t.closest('a[href]');
+    if(!a) return;
+    var h = a.hostname || '';
+    var s = h.indexOf('apps.apple.com') >= 0 ? 'ios'
+          : h.indexOf('play.google.com') >= 0 ? 'android'
+          : h.indexOf('store.steampowered.com') >= 0 ? 'steam' : '';
+    if(!s) return;
+    var promo = a.closest('[data-promo-placement]');
+    var placement = promo ? promo.getAttribute('data-promo-placement') : 'page';
+    try{ gtag('event', 'store_click', { store: s, page_path: location.pathname, placement: placement }); }catch(err){}
+  }, true);
+</script>
+<link rel="stylesheet" href="/assets/japanmap/app-promo.css?v=20261022">
+<title>今日のご当地クイズ｜毎日5問・無料で遊べる | 日本地図 都市パズル</title>
+<meta name="description" content="毎日更新のご当地クイズ5問。SNSで紹介した同じ問題を無料のブラウザで遊び、答えを確認できます。">
+<link rel="canonical" href="https://japan-map.app/quiz/daily/">
+<meta property="og:title" content="今日のご当地クイズ｜毎日5問・無料で遊べる | 日本地図 都市パズル">
+<meta property="og:description" content="毎日更新のご当地クイズ5問。SNSで紹介した同じ問題を無料のブラウザで遊び、答えを確認できます。">
+<meta property="og:type" content="website"><meta property="og:url" content="https://japan-map.app/quiz/daily/">
+<meta property="og:image" content="https://japan-map.app/assets/japanmap/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/quiz/quiz.css?v=20261026-discovery">
+</head><body>
+<header class="site-header"><div class="container"><a class="brand" href="/">🗾 日本地図 都市パズル</a>
+<nav aria-label="サイトメニュー"><a href="/quiz/">ご当地クイズ</a> <a href="/play/">地図パズル</a> <a href="/event/">対抗戦</a> </nav></div></header>
+<main class="container"><nav class="breadcrumb" aria-label="現在地"><a href="/">ホーム</a> / <a href="/quiz/">ご当地クイズ</a> / 今日のご当地クイズ</nav>
+<header class="hero"><p class="eyebrow">毎日の小さな発見</p><h1>今日のご当地クイズ</h1>
+<p class="lead">2026年12月9日・愛知県編</p><p>SNSで紹介した5問に挑戦！ 名物・歴史・地理など、今日も日本をもっと知ろう。無料・登録不要。</p>
+<p><a href="/quiz/aichi.html">愛知県のクイズをもっと遊ぶ</a> · <a href="/quiz/daily/">最新のクイズへ</a></p></header>
+<section id="quiz-player" hidden></section>
+<template id="quiz-result-promo"><aside class="jm-app-promo jm-app-promo--compact" data-promo-placement="daily_quiz_result" aria-label="日本地図 都市パズルのストア案内">
+<picture class="jm-app-promo-brand"><source srcset="/assets/japanmap/logo.webp" type="image/webp">
+<img class="jm-app-promo-logo" src="/assets/japanmap/logo.png" alt="日本地図 都市パズル" width="1280" height="560" loading="lazy" decoding="async"></picture>
+<p class="jm-app-promo-title">クイズの続きはアプリで。</p><p class="jm-app-promo-description">アプリなら「今日の5問」、まちがえた問題の復習、全国せいはマップ、地図から答えるクイズも楽しめます。</p>
+<div class="jm-app-promo-stores">
+<a class="jm-app-promo-badge" href="https://apps.apple.com/jp/app/id6777826991" aria-label="App Storeで見る">
+<img src="/assets/japanmap/appstore_badge.svg" alt="App Storeでダウンロード" width="131" height="48" loading="lazy" decoding="async"></a>
+<a class="jm-app-promo-badge" href="https://play.google.com/store/apps/details?id=com.le_oram.japanmap" aria-label="Google Playで見る">
+<img src="/assets/japanmap/googleplay_badge_hero.png" alt="Google Playで手に入れよう" width="162" height="48" loading="lazy" decoding="async"></a>
+<a class="jm-app-promo-badge jm-app-promo-steam" href="https://store.steampowered.com/app/4966740/" aria-label="Steamで見る（PC版）">
+<img src="/assets/japanmap/steam_logo.svg" alt="Steam" width="100" height="30" loading="lazy" decoding="async"></a>
+</div></aside><p class="muted">Web版の解答結果は、アプリの記録・ランキング・対抗戦には反映されません。</p></template>
+<noscript><p class="card">JavaScriptを有効にするとクイズに挑戦できます。下の問題一覧はそのまま読めます。</p></noscript>
+<section class="question-bank" aria-labelledby="bank-heading"><h2 id="bank-heading">問題と答えで復習する</h2><p class="muted">一覧を開くと5問が読めます。答えは「答えを見る」を押して確認できます。</p><details><summary>今日の5問 · 5問</summary><ol><li><p>名古屋市にある、ノーベル賞受賞者を多く出している国立大学は？</p><p class="muted">選択肢：東北大学 ／ 九州大学 ／ 名古屋大学 ／ 北海道大学</p><details><summary>答えを見る</summary><p>正解：名古屋大学</p></details></li><li><p>東京（品川）と名古屋を結ぶ計画で、建設が進められている新幹線は？</p><p class="muted">選択肢：東北新幹線 ／ リニア中央新幹線 ／ 北陸新幹線 ／ 九州新幹線</p><details><summary>答えを見る</summary><p>正解：リニア中央新幹線</p></details></li><li><p>名古屋弁風に「えびふりゃー」と呼ばれることもある料理は？</p><p class="muted">選択肢：天ぷら ／ 唐揚げ ／ コロッケ ／ エビフライ</p><details><summary>答えを見る</summary><p>正解：エビフライ</p></details></li><li><p>甘辛いたれとこしょうで味付けした、名古屋名物の鶏の唐揚げは？</p><p class="muted">選択肢：ザンギ ／ 手羽先 ／ 焼き鳥 ／ もつ煮</p><details><summary>答えを見る</summary><p>正解：手羽先</p></details></li><li><p>平たく幅の広い麺が特徴の、名古屋名物のうどんは？</p><p class="muted">選択肢：沖縄そば ／ 稲庭うどん ／ 讃岐うどん ／ きしめん</p><details><summary>答えを見る</summary><p>正解：きしめん</p></details></li></ol></details></section>
+<aside class="jm-app-promo" data-promo-placement="daily_quiz_content" aria-label="日本地図 都市パズルのストア案内">
+<picture class="jm-app-promo-brand"><source srcset="/assets/japanmap/logo.webp" type="image/webp">
+<img class="jm-app-promo-logo" src="/assets/japanmap/logo.png" alt="日本地図 都市パズル" width="1280" height="560" loading="lazy" decoding="async"></picture>
+<p class="jm-app-promo-title">毎日5問、日本をもっと知ろう。</p><p class="jm-app-promo-description">アプリなら「今日の5問」、まちがえた問題の復習、全国せいはマップ、地図から答えるクイズも楽しめます。</p>
+<div class="jm-app-promo-stores">
+<a class="jm-app-promo-badge" href="https://apps.apple.com/jp/app/id6777826991" aria-label="App Storeで見る">
+<img src="/assets/japanmap/appstore_badge.svg" alt="App Storeでダウンロード" width="131" height="48" loading="lazy" decoding="async"></a>
+<a class="jm-app-promo-badge" href="https://play.google.com/store/apps/details?id=com.le_oram.japanmap" aria-label="Google Playで見る">
+<img src="/assets/japanmap/googleplay_badge_hero.png" alt="Google Playで手に入れよう" width="162" height="48" loading="lazy" decoding="async"></a>
+<a class="jm-app-promo-badge jm-app-promo-steam" href="https://store.steampowered.com/app/4966740/" aria-label="Steamで見る（PC版）">
+<img src="/assets/japanmap/steam_logo.svg" alt="Steam" width="100" height="30" loading="lazy" decoding="async"></a>
+</div></aside><p class="muted">Web版の解答結果は、アプリの記録・ランキング・対抗戦には反映されません。</p>
+<section class="related-links"><h2>愛知県をもっと知る</h2><a href="/quiz/aichi.html">愛知県のご当地クイズ</a><a href="/play/pref-aichi/">愛知県の地図パズル</a><a href="/pref/aichi.html">市区町村・県の豆知識</a><a href="/quiz/">47都道府県のクイズ</a></section>
+<section class="related-links"><h2>過去のクイズに挑戦</h2><a href="/quiz/daily/2026-12-08.html">2026年12月8日</a><a href="/quiz/daily/2026-12-07.html">2026年12月7日</a><a href="/quiz/daily/2026-12-06.html">2026年12月6日</a><a href="/quiz/daily/2026-12-04.html">2026年12月4日</a><a href="/quiz/daily/2026-12-03.html">2026年12月3日</a><a href="/quiz/daily/2026-12-02.html">2026年12月2日</a><a href="/quiz/daily/2026-12-01.html">2026年12月1日</a></section>
+<script id="quiz-data" type="application/json">{"prefCode":"23","prefName":"愛知県","daily":true,"date":"2026-12-09","sets":[{"difficulty":1,"label":"今日の5問","title":"愛知県のご当地クイズ","questions":[{"question":"名古屋市にある、ノーベル賞受賞者を多く出している国立大学は？","choices":["東北大学","九州大学","名古屋大学","北海道大学"],"correct":2},{"question":"東京（品川）と名古屋を結ぶ計画で、建設が進められている新幹線は？","choices":["東北新幹線","リニア中央新幹線","北陸新幹線","九州新幹線"],"correct":1},{"question":"名古屋弁風に「えびふりゃー」と呼ばれることもある料理は？","choices":["天ぷら","唐揚げ","コロッケ","エビフライ"],"correct":3},{"question":"甘辛いたれとこしょうで味付けした、名古屋名物の鶏の唐揚げは？","choices":["ザンギ","手羽先","焼き鳥","もつ煮"],"correct":1},{"question":"平たく幅の広い麺が特徴の、名古屋名物のうどんは？","choices":["沖縄そば","稲庭うどん","讃岐うどん","きしめん"],"correct":3}]}]}</script>
+<script src="/quiz/quiz.js?v=20261209-daily" defer></script></main>
+<footer class="site-footer"><div class="container"><a href="/">日本地図 都市パズル</a> · <a href="/quiz/">47都道府県のクイズ</a></div></footer>
+</body></html>

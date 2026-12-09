@@ -77,7 +77,7 @@
 
   function chooseDifficulty(moveFocus = false) {
     state = { phase: 'select', index: 0, answers: [] };
-    const title = heading(data.shared ? '共有されたクイズに挑戦' : '難易度を選んで挑戦');
+    const title = heading(data.daily ? '今日の5問に挑戦' : data.shared ? '共有されたクイズに挑戦' : '難易度を選んで挑戦');
     const options = node('div', undefined, 'quiz-levels');
     options.setAttribute('role', 'group');
     options.setAttribute('aria-label', '難易度');
@@ -93,7 +93,7 @@
     });
     const set = data.sets[selected];
     show([node('p', 'あなたのご当地力を試そう', 'eyebrow'), title,
-      node('p', '選択肢を選ぶだけ。時間制限はありません。', 'muted'), options,
+      node('p', '選択肢を選ぶだけ。時間制限はありません。', 'muted'), ...(data.daily ? [] : [options]),
       node('p', `${set.title}・全${set.questions.length}問`, 'quiz-set-summary'),
       ...(set.description ? [node('p', set.description, 'quiz-set-description')] : []),
       button('クイズを始める', start)], moveFocus ? title : null);
@@ -153,7 +153,7 @@
       choices.append(answer);
     });
     const actions = node('div', undefined, 'quiz-actions');
-    actions.append(next, button('難易度を選び直す', () => chooseDifficulty(true), 'button secondary'));
+    actions.append(next, button(data.daily ? '最初に戻る' : '難易度を選び直す', () => chooseDifficulty(true), 'button secondary'));
     show([node('p', `${set.label} · ${state.index + 1} / ${set.questions.length}問`, 'eyebrow'),
       progress, title, choices, feedback, actions], title);
   }
@@ -174,9 +174,9 @@
     total.setAttribute('aria-label', `${set.questions.length}問中${score}問正解`);
     const actions = node('div', undefined, 'quiz-actions');
     actions.append(button('もう一度挑戦', start),
-      button('難易度を選び直す', () => chooseDifficulty(true), 'button secondary'));
+      button(data.daily ? '最初に戻る' : '難易度を選び直す', () => chooseDifficulty(true), 'button secondary'));
     result.append(medal, title, total, node('p', '問正解', 'muted'),
-      node('p', perfect ? 'すばらしい！ 次の難易度にも挑戦してみよう。' : '答えを覚えて、もう一度チャレンジ！'), actions);
+      node('p', perfect ? (data.daily ? 'すばらしい！ また明日も挑戦してみよう。' : 'すばらしい！ 次の難易度にも挑戦してみよう。') : '答えを覚えて、もう一度チャレンジ！'), actions);
     const promo = document.getElementById('quiz-result-promo');
     if (promo instanceof HTMLTemplateElement) result.append(promo.content.cloneNode(true));
     if (mistakes.length) {
