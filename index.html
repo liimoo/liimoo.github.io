@@ -176,7 +176,7 @@
   .badge-link{ display:inline-block; transition:transform .12s ease; line-height:0; }
   .badge-link:hover{ transform:translateY(-2px); }
   .badge-img{ display:block; height:54px; width:auto; border-radius:9px; }
-  /* Steam版バッジ。ストアページ（近日登場＋ウィッシュリスト）へリンク。
+  /* Steam版バッジ。発売済みのSteamストアページへリンク。
      公式ロゴだけを Steam カラーの箱に載せ、Apple/Google バッジと高さ・角丸を揃える。 */
   .badge-steam{
     display:flex; align-items:center; justify-content:center; height:54px; box-sizing:border-box;
@@ -384,14 +384,11 @@
              余白を切った _hero 版を使い、黒枠を実寸54pxに揃える（県ページは元PNGのまま）。 -->
         <img class="badge-img" src="assets/japanmap/googleplay_badge_hero.png" alt="Google Playで手に入れよう" height="54">
       </a>
-      <!-- PC（Steam）版。ストアページ（近日登場＋ウィッシュリスト）が公開されたのでリンク化した。
-           ページ側が既に「Coming Soon」表示なので、LP側の「近日登場」テキストは外し、
-           公式ロゴだけでウィッシュリストへ飛ばす。誤解防止は aria-label で担保。
-           発売後もURL・体裁はそのままでよい（発売後はストアの購入ボタンに変わるだけ）。
+      <!-- PC（Steam）版。発売済みのSteamストアページへリンク。
            ロゴ assets/japanmap/steam_logo.svg は Steam ストア本体の公式ヘッダーロゴ
            (store.steampowered.com の logo_steam.svg / #C5C3C0)。壊れていた viewBox のみ正規化済み。 -->
       <a class="badge-link badge-steam" href="https://store.steampowered.com/app/4966740/"
-         aria-label="Steamでウィッシュリストに追加（PC版・近日登場）" target="_blank" rel="noopener">
+         aria-label="Steamで購入（PC版・配信中）" target="_blank" rel="noopener">
         <img class="steam" src="assets/japanmap/steam_logo.svg" alt="Steam" width="66" height="20">
       </a>
     </div>
