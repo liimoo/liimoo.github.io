@@ -19,7 +19,7 @@ function mapBounds(source){
  const w=maxX-minX,h=maxY-minY,pad=Math.max(w,h)*.04;
  return [minX-pad,minY-pad,w+pad*2,h+pad*2];
 }
-export function mountPicker({regions,getSelected,onSelect,getSelectedIndices=()=>[getSelected()],isTeam=()=>false,isPrefectureTeam=()=>false}){
+export function mountPicker({regions,getSelected,onSelect,getSelectedIndices=()=>[getSelected()],isTeam=()=>false,isPrefectureTeam=()=>false,allowRegion=()=>true}){
  let order='north';
  let prefecture='',maps=null,mapRequested=false,mapFailed=false,renderedPrefecture=null;
  const cityMaps=new Map(),pending=new Set(),failed=new Set();
@@ -40,7 +40,9 @@ export function mountPicker({regions,getSelected,onSelect,getSelectedIndices=()=
  }
  const names=[...new Set(regions.map(r=>r.prefecture))].sort((a,b)=>Number(regions.find(r=>r.prefecture===a).prefectureCode)-Number(regions.find(r=>r.prefecture===b).prefectureCode));
  const byPrefecture=new Map(names.map(name=>[name,regions.map((region,index)=>({region,index})).filter(item=>item.region.prefecture===name)]));
+ const availablePrefecture=name=>byPrefecture.get(name)?.some(({region})=>allowRegion(region))??false;
  function choosePrefecture(name){
+  if(name&&!availablePrefecture(name))return;
   if(isPrefectureTeam()&&name){const index=regions.findIndex(region=>region.name===name&&region.name===region.prefecture);if(index>=0)selectRegion(index);return;}
   const interrupted=cameraActive?$('selection-map').getAttribute('viewBox').split(' ').map(Number):null;
   const previous=prefecture;cancelCamera();drawMap();
@@ -86,11 +88,12 @@ export function mountPicker({regions,getSelected,onSelect,getSelectedIndices=()=
  }
  function filterCards(){
   const query=normalize($('region-search').value);let count=0;
-  for(const card of $('regions').children){const region=regions[Number(card.dataset.index)];card.hidden=!normalize(`${region.name} ${region.reading}`).includes(query);card.setAttribute('aria-pressed',String(getSelectedIndices().includes(Number(card.dataset.index))));if(!card.hidden)count++;}
+  for(const card of $('regions').children){const region=regions[Number(card.dataset.index)];card.hidden=!allowRegion(region)||!normalize(`${region.name} ${region.reading}`).includes(query);card.setAttribute('aria-pressed',String(getSelectedIndices().includes(Number(card.dataset.index))));if(!card.hidden)count++;}
   $('no-regions').hidden=!prefecture||count>0;
  }
  $('region-search').addEventListener('input',filterCards);
  function selectRegion(index){
+  if(!allowRegion(regions[index]))return;
   onSelect(index);refresh();
   if(!getSelectedIndices().includes(index)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   for(const group of $('selection-map').querySelectorAll('.map-selected'))if(regions[index].name===prefecture||group.dataset.name===regions[index].name)group.animate([{opacity:.35},{opacity:1}],{duration:450});
@@ -113,7 +116,7 @@ export function mountPicker({regions,getSelected,onSelect,getSelectedIndices=()=
   const entries=byPrefecture.get(prefecture)||[];
   for(const region of display){
    const index=entries.find(item=>item.region.name===region.name)?.index??-1;
-   const available=prefecture?index>=0:names.includes(region.name);
+   const available=prefecture?index>=0&&allowRegion(regions[index]):availablePrefecture(region.name);
    const group=document.createElementNS(SVG,'g');group.classList.add('map-region');group.dataset.name=region.name;
    if(available){
     group.classList.add('map-available');group.setAttribute('tabindex','0');group.setAttribute('role','button');group.setAttribute('aria-label',`${region.name}を選ぶ`);
@@ -146,7 +149,7 @@ export function mountPicker({regions,getSelected,onSelect,getSelectedIndices=()=
  function refresh(){
   if(isPrefectureTeam())prefecture='';
   loadMap();loadCityMap(prefecture);renderCards();filterCards();
-  for(const card of $('prefecture-list').children){const name=card.dataset.prefecture;card.querySelector('strong').textContent=isPrefectureTeam()?name:`${name} ›`;if(isPrefectureTeam())card.setAttribute('aria-pressed',String(getSelectedIndices().some(i=>regions[i]?.name===name&&regions[i]?.name===regions[i]?.prefecture)));else card.removeAttribute('aria-pressed');}
+  for(const card of $('prefecture-list').children){const name=card.dataset.prefecture;card.hidden=!availablePrefecture(name);card.querySelector('strong').textContent=isPrefectureTeam()?name:`${name} ›`;if(isPrefectureTeam())card.setAttribute('aria-pressed',String(getSelectedIndices().some(i=>regions[i]?.name===name&&regions[i]?.name===regions[i]?.prefecture)));else card.removeAttribute('aria-pressed');}
   document.querySelector('.picker-sidebar').setAttribute('aria-label',isPrefectureTeam()?'都道府県':'都道府県と都市');
   $('prefecture-list').hidden=Boolean(prefecture);$('prefecture-back').hidden=!prefecture;$('regions').hidden=!prefecture;$('region-search-label').hidden=!prefecture;
   $('picker-title').textContent=prefecture||'全国';$('picker-step').textContent=isPrefectureTeam()?'異なる3都道府県を選ぶ':prefecture?'② 使う地域を選ぶ':'① 都道府県を選ぶ';
@@ -156,5 +159,5 @@ export function mountPicker({regions,getSelected,onSelect,getSelectedIndices=()=
   drawMap();
  }
  new ResizeObserver(()=>{if(prefecture&&!cameraActive)drawMap();}).observe($('selection-map'));
- refresh();return {refresh,reset:()=>{cancelCamera();prefecture='';$('region-search').value='';refresh();document.querySelector('.picker-sidebar').scrollTop=0;}};
+ refresh();return {refresh,reset:(start='')=>{cancelCamera();prefecture=start;$('region-search').value='';refresh();document.querySelector('.picker-sidebar').scrollTop=0;}};
 }

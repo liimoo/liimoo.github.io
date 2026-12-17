@@ -99,3 +99,51 @@ test('クエストの回転力はGodot同様に消耗量と回復速度を変え
 test('セーブデータのHP・能力値・メンバーIDを検証し、ローカル保存不可でも安全に失敗する',()=>{
  const q=createQuest(regions,14),data=new Map(),storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)||null,removeItem:k=>data.delete(k)};saveQuest(q,storage);data.set('city-blade-quest-v1',JSON.stringify({...q,roster:q.roster.map((m,i)=>i?m:{...m,hp:999})}));assert.equal(loadQuest(storage),null);assert.equal(saveQuest(q,{get setItem(){throw Error('blocked');}}),false);assert.equal(loadQuest({get getItem(){throw Error('blocked');}}),null);
 });
+
+test('新規クエストは選んだ5都市で始まり、30勝で制覇する',()=>{
+ const ids=regions.slice(0,5).map(region=>region.id);
+ const quest=createQuest(regions,1,ids);
+ assert.equal(quest.rules,2);
+ assert.deepEqual(quest.roster.map(member=>member.regionId),ids);
+ assert.throws(()=>createQuest(regions,1,[ids[0],...ids.slice(0,4)]));
+ const result=resolveQuestBattle({...quest,wins:29,stage:31},{winner:'player',playerIndices:[0],playerHp:{0:30},score:5});
+ assert.equal(result.phase,'cleared');
+ assert.equal(result.wins,30);
+});
+
+test('新ルールでは敗北した出撃枠はHP0、勝利時は控えも回復する',()=>{
+ const quest=createQuest(regions,5,regions.slice(0,5).map(region=>region.id));
+ const wounded={...quest,roster:quest.roster.map((member,index)=>({...member,hp:index===3?0:40}))};
+ const loss=resolveQuestBattle(wounded,{winner:'draw',playerIndices:[0],playerHp:{0:20}});
+ assert.equal(loss.roster[0].hp,0);
+ assert.equal(reviveAfterLoss(loss).roster[0].hp,0);
+ assert.equal(reviveAfterLoss(loss).stage,2);
+ const win=resolveQuestBattle(wounded,{winner:'player',playerIndices:[0],playerHp:{0:20}});
+ assert.deepEqual(win.roster.map(member=>member.hp),[40,60,60,1,60]);
+});
+
+test('新クエストの第30戦はアプリと同じHP帯のボス、得点は敵HP1あたり10',()=>{
+ const quest=createQuest(regions,6,regions.slice(0,5).map(region=>region.id));
+ const [boss,...others]=generateEnemies(regions,quest,30);
+ assert.equal(others.length,0);
+ assert.ok(boss.hp>=280&&boss.hp<=300);
+ assert.equal(boss.maxHp,boss.hp);
+ assert.equal(calculateQuestScore([{startHpPoints:60,maxHpPoints:100,energy:.4}],1.5,quest.rules),300);
+});
+
+test('新クエストの全員配分は同じ割り振りを適用し、最大HP上昇で現在HPを増やさない',()=>{
+ const quest=createQuest(regions,7,regions.slice(0,5).map(region=>region.id));
+ const next=applyReward(quest,{id:'parameter_all',amount:10},null,{grit:4,maxHp:6});
+ assert.equal(next.teamMaxHp,106);
+ next.roster.forEach((member,index)=>{
+  assert.equal(member.stats.grit,quest.roster[index].stats.grit+4);
+  assert.equal(member.maxHp,106);
+  assert.equal(member.hp,100);
+ });
+});
+
+test('新クエストは場外になった敵をHP0として加点する',()=>{
+ const opponent={startHpPoints:100,maxHpPoints:100,energy:.5,eliminated:true};
+ assert.equal(calculateQuestScore([opponent],1,2),1000);
+ assert.equal(calculateQuestScore([opponent],1),50);
+});

@@ -94,7 +94,7 @@ export function launch(match, direction, power) {
   const cpu=match.mode==='team'?b.side==='cpu':Boolean(i);
   return {...b,vx:cpu?Math.sin(cpuAngle)*190:aim.x*(80+strength*160),
    vy:cpu?Math.cos(cpuAngle)*190:aim.y*(80+strength*160),
-   spin:cpu?-13:12+strength*3,cruiseSpin:cpu?-13:12+strength*3,energy:1};
+   spin:cpu?-13:12+strength*3,cruiseSpin:cpu?-13:12+strength*3,energy:match.quest?b.energy:1};
  })};
 }
 

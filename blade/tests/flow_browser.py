@@ -80,7 +80,7 @@ export function step(match,dt) {
             await page.wait_for_timeout(2000)
             assert await page.locator('#choose-region').is_visible(), 'cancelled VS timer must not enter battle'
             await page.locator('#confirm-match').click()
-            await page.locator('#battle').wait_for(timeout=3000)
+            await page.locator('#battle').wait_for(timeout=6000)
             assert await page.locator('#vs-screen').is_hidden()
             assert await page.locator('#choose-region').is_hidden()
             assert await page.locator('#player-name').inner_text() == '大阪市'

@@ -4,18 +4,22 @@ import {createSoundPreference} from './sound-preference.mjs?v=20261106-default-o
 import {newSelection,randomOpponent} from './selection-state.mjs?v=20261106-pref-team';
 import {criticalPresentations} from './critical-presentation.mjs?v=20261106-sides';
 import {VIEW_TILT,screenToWorld,floorOffset,drawArenaDepth,drawBowlFloor,drawTop} from './depth-view.mjs?v=20261105-basin';
-import {mountFlow} from './flow.mjs?v=20261122-quest';
+import {mountFlow} from './flow.mjs?v=20261217-web';
 import {chooseCity,choosePrefecture} from './team-roster.mjs?v=20261106-pref-team';
 import {createTeamEffects,collectTeamEffects,advanceTeamEffects,teamBody,teamHidden,drawTeamEffects,teamFinishDone} from './team-effects.mjs?v=20261107-winner-survival';
 import {createBladeAudio} from './audio.mjs?v=20261108-pain';
 import {createFinishEffect,advanceFinishEffect,hiddenByFinish,finishBody,canExplode,finishShake,drawFinishEffect} from './finish-effects.mjs?v=20261105-basin';
-import {createMatch,createTeamMatch,createPrefectureTeamMatch,createQuestMatch,launch,launchTeam,step,ARENA_RADIUS,BODY_RADIUS,MATCH_SECONDS} from './engine.mjs?v=20261122-quest';
-import {mountQuest} from './quest-ui.mjs?v=20261122-quest';
+import {createMatch,createTeamMatch,createPrefectureTeamMatch,createQuestMatch,launch,launchTeam,step,ARENA_RADIUS,BODY_RADIUS,MATCH_SECONDS} from './engine.mjs?v=20261217-web';
+import {mountTournament,launchPlan} from './tournament-ui.mjs';
+import {autoLaunch} from './tournament.mjs';
+import {mountQuest} from './quest-ui.mjs?v=20261217-web';
 const $=id=>document.getElementById(id);
 const canvas=$('arena'),ctx=canvas.getContext('2d');
 let arenaLayer=null;
 let regions=[],selected=null,opponent=null,match=null,aim=null,seed=1,paused=false,last=0,accumulator=0,flow=null,lastImpactId=0,criticalFlashes=[],finishEffect=null,mode='single',playerTeam=[],cpuTeam=[],teamEffects=createTeamEffects(),resultShown=false;
 let launchSettings=[],launchCity=0,questUI=null,lastQuestSave=0;
+let tournamentUI=null,tournamentBattle=null,charge=null,skipObservation=false;
+let regionById=new Map();
 const launchHome=$('launch').parentElement;
 const stageControls=document.createElement('div');stageControls.id='stage-controls';stageControls.hidden=true;document.querySelector('.arena-wrap').append(stageControls);
 const launchTabs=document.createElement('div');launchTabs.id='launch-cities';launchTabs.setAttribute('aria-label','発射を調整する駒');launchHome.before(launchTabs);
@@ -28,7 +32,12 @@ let telemetryMatch=null;
 function track(name,params={}){if(typeof window.gtag==='function')window.gtag('event',name,{...params,page_path:location.pathname});}
 function isTeamMode(){return mode==='team'||mode==='pref-team'||mode==='quest';}
 function pieceUnit(){return mode==='pref-team'?'県':'都市';}
-function teamName(side){return mode==='pref-team'?(side==='player'?'あなたの県チーム':'CPUの県チーム'):regions[(side==='player'?playerTeam:cpuTeam)[0]]?.prefecture??'';}
+function teamName(side){
+ if(tournamentBattle){
+  const roster=side==='player'?tournamentBattle.left:tournamentBattle.right;
+  return tournamentBattle.teams?roster[0].prefecture:roster[0].name;
+ }
+ return mode==='pref-team'?(side==='player'?'あなたの県チーム':'CPUの県チーム'):regions[(side==='player'?playerTeam:cpuTeam)[0]]?.prefecture??'';}
 function buildTeamHud(){
  for(const side of ['player','cpu']){const container=$(`${side}-roster`);container.replaceChildren();container.hidden=!isTeamMode();if(!isTeamMode())continue;
   match.bodies.forEach((body,index)=>{if(body.side!==side)return;const row=document.createElement('div');row.className='battle-member';row.dataset.body=String(index);const name=document.createElement('span');name.textContent=body.region.name;const bar=document.createElement('div');bar.className='energy';const gauge=document.createElement('i');bar.append(gauge);row.append(name,bar);container.append(row);});
@@ -50,7 +59,7 @@ function syncLaunchSliders(){
 }
 function prepareLaunchControls(){
  launchCity=0;launchSettings=Array.from({length:3},()=>({angle:0,power:75}));
- const team=isTeamMode();$('battle-back').hidden=mode==='quest';$('battle').classList.toggle('team-battle',team);$('launch').classList.add('stage-launch');
+ const team=isTeamMode();$('battle-back').hidden=false;$('battle').classList.toggle('team-battle',team);$('launch').classList.add('stage-launch');
  stageControls.hidden=false;
  stageControls.append(launchTabs,launchHome);launchHome.append($('launch'));
  syncLaunchSliders();refreshLaunchControls();
@@ -59,7 +68,30 @@ function prepareLaunchControls(){
 function reset(){
  telemetryMatch=null;
  gameAudio.stop();
- match=mode==='quest'&&questUI.state.battle?.battleState?questUI.state.battle.battleState:mode==='quest'?createQuestMatch(questUI.state.battle.playerIndices.map(i=>({...questUI.state.roster[i],region:regions[questUI.state.roster[i].regionId]})),questUI.state.battle.enemies.map(e=>({...e,region:regions[e.regionId]})),questUI.state.battle.seed):isTeamMode()?(mode==='pref-team'?createPrefectureTeamMatch:createTeamMatch)(playerTeam.map(i=>regions[i]),cpuTeam.map(i=>regions[i]),seed++):createMatch(regions[selected],regions[opponent],seed++);teamEffects=createTeamEffects();resultShown=false;buildTeamHud();prepareLaunchControls();finishEffect=null;aim=null;paused=false;accumulator=0;lastImpactId=0;criticalFlashes=[];
+ const battleSeed=tournamentBattle?.seed??seed++;
+ const memberWithRegion=member=>({...member,region:regionById.get(member.regionId)});
+ if(mode==='quest'){
+  const quest=questUI.state;
+  match=quest.battle.battleState??createQuestMatch(
+   quest.battle.playerIndices.map(index=>memberWithRegion(quest.roster[index])),
+   quest.battle.enemies.map(memberWithRegion),quest.battle.seed);
+ }else if(isTeamMode()){
+  const create=mode==='pref-team'?createPrefectureTeamMatch:createTeamMatch;
+  match=create(playerTeam.map(index=>regions[index]),cpuTeam.map(index=>regions[index]),battleSeed);
+ }else match=createMatch(regions[selected],regions[opponent],battleSeed);
+ teamEffects=createTeamEffects();resultShown=false;buildTeamHud();prepareLaunchControls();
+ finishEffect=null;aim=null;paused=false;accumulator=0;lastImpactId=0;criticalFlashes=[];charge=null;skipObservation=false;
+ $('skip-observation').hidden=!tournamentBattle||tournamentBattle.player;
+ $('skip-observation').disabled=false;
+ $('battle-back').textContent=tournamentBattle?'← トーナメント表へ':mode==='quest'?'← クエストへ':'← 地域を選び直す';
+ $('tournament-next').hidden=true;
+ $('again').hidden=Boolean(tournamentBattle);
+ document.querySelector('.result-share-actions').hidden=Boolean(tournamentBattle);
+ document.querySelector('.result-navigation').hidden=Boolean(tournamentBattle);
+ if(tournamentBattle&&!tournamentBattle.player){
+  $('player-name').closest('.fighter').firstElementChild.textContent='CPU';
+ }else $('player-name').closest('.fighter').firstElementChild.textContent='YOU';
+
  $('launch').hidden=match.phase!=='ready';$('result').hidden=true;$('pause-cover').hidden=true;$('pause').disabled=match.phase!=='active';$('pause').textContent='Ⅱ';
  $('player-name').textContent=mode==='quest'?'あなたの仲間':mode==='pref-team'?'県チーム':isTeamMode()?teamName('player'):regions[selected].name;$('cpu-name').textContent=mode==='quest'?'対戦相手':mode==='pref-team'?'県チーム':isTeamMode()?teamName('cpu'):regions[opponent].name;$('opponent-name').textContent=mode==='quest'?'クエスト':regions[opponent]?.name||'—';
  for(const [side,index] of [['player',selected],['cpu',opponent]]){
@@ -75,9 +107,37 @@ function reset(){
  $('region-hint').textContent=mode==='quest'?'クエストの対戦準備中です。':regions[selected]?.hint||'';if(regions[selected])$('region-link').href=regions[selected].url;
  $('status').textContent=match.phase==='active'?'対戦を続けています。':isTeamMode()?`${pieceUnit()}ごとに角度と強さを調整し、舞台のボタンで一斉発射。`:'角度と強さを調整し、舞台のボタンで発射。';$('arena-caption').textContent=isTeamMode()?`青の${match.bodies.filter(b=>b.side==='player').length}${pieceUnit()}があなたのチーム`:'引っ張って調整し、ボタンで発射';$('share-status').textContent='';$('share-fallback').hidden=true;
  document.querySelectorAll('.region-card').forEach((b,i)=>b.setAttribute('aria-pressed',String(Number(b.dataset.index)===selected)));controls(match.phase==='active');stageControls.hidden=match.phase!=='ready';if(match.phase==='active')$('launch').hidden=true;updateHud();resize();draw(0);flow?.refresh();
+ if(tournamentBattle&&!tournamentBattle.player){
+  launchSettings=autoLaunch(battleSeed,match.bodies.filter(body=>body.side==='player').length);
+  const {direction,power}=launchPlan(launchSettings[0]);
+  fire(direction,power);
+ }
 }
 function controls(active){for(const el of document.querySelectorAll('.region-card,#shuffle,#launch,#angle,#power,#launch-cities button,#battle-back'))el.disabled=active;}
-function fire(direction,power){if(flow?.screen!=='battle'||!match||match.phase!=='ready')return;match=mode==='quest'?launchTeam(match,launchSettings.slice(0,match.bodies.filter(b=>b.side==='player').length).map(setting=>{const a=setting.angle*Math.PI/180;return {direction:{x:Math.sin(a),y:-Math.cos(a)},power:setting.power/100};})):isTeamMode()?launchTeam(match,launchSettings.map(setting=>{const a=setting.angle*Math.PI/180;return {direction:{x:Math.sin(a),y:-Math.cos(a)},power:setting.power/100};})):launch(match,direction,power);telemetryMatch=mode==='quest'?null:telemetry.start({mode,player_regions:match.bodies.filter(b=>b.side==='player').map(b=>b.region.id),cpu_regions:match.bodies.filter(b=>b.side==='cpu').map(b=>b.region.id)});$('launch').hidden=true;stageControls.hidden=true;aim=null;controls(true);$('pause').disabled=false;$('status').textContent='相手を場外へ！ 発射後は自動で進みます。';$('arena-caption').textContent='青があなた ／ 金がCPU';gameAudio.play('launch');if(mode!=='quest')track('blade_start',{mode,region:regions[selected].id,opponent:regions[opponent].id});}
+function fire(direction,power){
+ if(flow?.screen!=='battle'||match?.phase!=='ready'||charge)return;
+ const plans=launchSettings.slice(0,match.bodies.filter(body=>body.side==='player').length).map(launchPlan);
+ charge={age:0,launch:()=>isTeamMode()?launchTeam(match,plans):launch(match,direction,power)};
+ $('launch').hidden=true;stageControls.hidden=true;aim=null;controls(true);
+ if(tournamentBattle||mode==='quest')$('battle-back').disabled=false;
+ $('launch-callout').textContent='READY';
+ $('launch-callout').hidden=false;
+ $('status').textContent='発射準備';
+}
+function startChargedBattle(){
+ match=charge.launch();
+ charge=null;
+ $('launch-callout').hidden=true;
+ if(mode==='quest')questUI.saveBattleState(match);
+ if(mode!=='quest'&&!tournamentBattle){
+  telemetryMatch=telemetry.start({mode,player_regions:match.bodies.filter(body=>body.side==='player').map(body=>body.region.id),cpu_regions:match.bodies.filter(body=>body.side==='cpu').map(body=>body.region.id)});
+  track('blade_start',{mode,region:regions[selected].id,opponent:regions[opponent].id});
+ }
+ $('pause').disabled=false;
+ $('status').textContent='相手を場外へ！ 発射後は自動で進みます。';
+ $('arena-caption').textContent=tournamentBattle&&!tournamentBattle.player?'CPU同士の対戦を観戦中':'青があなた ／ 金がCPU';
+ gameAudio.play('launch');
+}
 function fireFromControls(){const a=Number($('angle').value)*Math.PI/180;fire({x:Math.sin(a),y:-Math.cos(a)},Number($('power').value)/100);}
 $('launch').addEventListener('click',fireFromControls);
 for(const id of ['angle','power'])$(id).addEventListener('input',()=>{launchSettings=launchSettings.map((setting,i)=>i===launchCity?{...setting,[id]:Number($(id).value)}:setting);refreshLaunchControls();$(`${id}-value`).textContent=$(id).value+(id==='angle'?'°':'%');});
@@ -96,7 +156,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode===
 window.addEventListener('blur',()=>{if(mode==='quest'&&match?.phase==='active')questUI?.saveBattleState(match);gameAudio.stop();setPause(true);});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&match?.phase==='active'){e.preventDefault();setPause(!paused);}});
 function pointer(e){const r=canvas.getBoundingClientRect();return screenToWorld({x:(e.clientX-r.left)/r.width*440-220,y:(e.clientY-r.top)/r.height*440-220});}
-canvas.addEventListener('pointerdown',e=>{if(flow?.screen!=='battle'||!match||match.phase!=='ready'||!e.isPrimary)return;const p=pointer(e),b=match.bodies.find(b=>b.side==='player'&&Math.hypot(p.x-b.x,p.y-b.y)<=BODY_RADIUS+18);if(!b)return;if(isTeamMode()){launchCity=match.bodies.indexOf(b);syncLaunchSliders();refreshLaunchControls();}aim={pointerId:e.pointerId,start:p,end:p,bodyIndex:match.bodies.indexOf(b)};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerdown',e=>{if(flow?.screen!=='battle'||!match||match.phase!=='ready'||charge||!e.isPrimary)return;const p=pointer(e),b=match.bodies.find(b=>b.side==='player'&&Math.hypot(p.x-b.x,p.y-b.y)<=BODY_RADIUS+18);if(!b)return;if(isTeamMode()){launchCity=match.bodies.indexOf(b);syncLaunchSliders();refreshLaunchControls();}aim={pointerId:e.pointerId,start:p,end:p,bodyIndex:match.bodies.indexOf(b)};canvas.setPointerCapture(e.pointerId);});
 function adjustAim(end){
  if(!aim)return;
  const dx=aim.start.x-end.x,dy=aim.start.y-end.y,length=Math.hypot(dx,dy);
@@ -120,7 +180,42 @@ function beginFinish(previousBodies){
  $('arena-caption').textContent=match.result.reason==='time'?'時間切れ':match.result.reason==='ringout'?'場外！':'ゲージ切れ → 回転停止';
  if(finishEffect.reason==='ringout')gameAudio.play('ringout');
 }
-function finished(){if(resultShown)return;resultShown=true;if(mode==='quest'){questUI.finishBattle(match);flow?.show('quest');return;}telemetryMatch?.finish({...match.result,duration:Math.round(match.elapsed)});const {winner,reason}=match.result;const name=isTeamMode()?teamName('player'):regions[selected].name,other=isTeamMode()?teamName('cpu'):regions[opponent].name;
+function showWinnerCutIn(winner){
+ const cutIn=$('winner-cutin');
+ const bodies=match.bodies.filter(body=>body.side===winner);
+ cutIn.replaceChildren();
+ cutIn.hidden=bodies.length===0;
+ cutIn.dataset.side=winner;
+ for(const {region} of bodies){
+  const figure=document.createElement('figure');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','-1.1 -1.1 2.2 2.2');
+  svg.setAttribute('aria-hidden','true');
+  const shape=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  shape.setAttribute('points',region.points.map(point=>point.join(',')).join(' '));
+  svg.append(shape);
+  const name=document.createElement('figcaption');
+  name.textContent=region.name;
+  figure.append(svg,name);
+  cutIn.append(figure);
+ }
+}
+function finished(){if(resultShown)return;resultShown=true;if(mode==='quest'){questUI.finishBattle(match);flow?.show('quest');return;}telemetryMatch?.finish({...match.result,duration:Math.round(match.elapsed)});const {winner,reason}=match.result;
+ showWinnerCutIn(winner);
+ if(tournamentBattle){
+  const decided=tournamentUI.finish(match,false);
+  if(decided!==winner)showWinnerCutIn(decided);
+  $('skip-observation').hidden=true;
+  $('tournament-next').hidden=false;
+  $('result-title').textContent=decided==='draw'?'引き分け':teamName(decided)+'の勝ち！';
+  $('result-detail').textContent='トーナメント';
+  $('result-kicker').textContent='TOURNAMENT';
+  $('result').hidden=false;
+  $('battle-back').disabled=true;
+  gameAudio.play(decided==='draw'?'draw':'win');
+  return;
+ }
+ const name=isTeamMode()?teamName('player'):regions[selected].name,other=isTeamMode()?teamName('cpu'):regions[opponent].name;
  $('result-title').textContent=winner==='player'?'あなたの勝ち！':winner==='cpu'?'CPUの勝ち！':'引き分け！';
  $('result-kicker').textContent=winner==='player'?'VICTORY / NICE LAUNCH':winner==='cpu'?'NEXT TIME / TRY AGAIN':'DRAW / GOOD BATTLE';
  const why=isTeamMode()?(reason==='time'?'時間切れ：残った駒の数、合計スタミナの順で判定':winner==='draw'?'両チームが全滅':match.result.tiebreak==='remaining-energy'?'同時にスタミナ切れ・超過ダメージの少ない側の勝利':`相手の3${pieceUnit()}をすべて撃破`):match.result.tiebreak==='remaining-energy'?'同時にゲージ切れ・超過ダメージの少ない側の勝利':reason==='ringout'?'場外で決着':reason==='spin'?'回転スタミナがなくなって決着':'45秒、どちらもゆずらず';
@@ -171,6 +266,16 @@ function draw(t){if(!ctx)return;const w=canvas.width;ctx.setTransform(w/440,0,0,
   const cpu=b.side==='cpu',color=colors[cpu?1:0];
   const bounce=bodyBounce(b);
   const alpha=finishEffect?.reduced&&finishEffect.losers.includes(i)?Math.max(0,1-finishEffect.age/finishEffect.duration):1;
+  if(charge&&!reduced){
+   const progress=Math.min(1,charge.age/1.15);
+   ctx.save();
+   ctx.globalAlpha=.25+progress*.5;
+   ctx.strokeStyle=color;
+   ctx.lineWidth=2+progress*2;
+   circle(b.x,b.y+floorOffset(b),24+progress*16);
+   ctx.stroke();
+   ctx.restore();
+  }
   drawTop(ctx,b,{color,cpu,bounce:bounce/5,reduced,alpha});
   ctx.save();ctx.translate(b.x,b.y+floorOffset(b));
   if(match.phase==='active'&&!original.eliminated){ctx.save();ctx.translate(0,-10-bounce);ctx.rotate(b.angle);ctx.strokeStyle=color+'22';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,36,0,Math.PI*.8);ctx.stroke();ctx.restore();}
@@ -237,7 +342,18 @@ function updateCriticalHud(){
 }
 function tick(t){if(mode==='quest'&&match?.phase==='active'&&t-lastQuestSave>=2000){questUI?.saveBattleState(match);lastQuestSave=t;}const dt=last?Math.min((t-last)/1000,.1):0;last=t;
  if(!paused&&!document.hidden)criticalFlashes=criticalFlashes.map(f=>({...f,age:f.age+dt})).filter(f=>f.age<CRITICAL_LABEL_SECONDS);
- if(match?.phase==='active'&&!paused){accumulator+=dt;let loops=0;while(accumulator>=1/120&&loops++<12){const previousBodies=match.bodies;match=step(match,1/120);collectImpacts();if(isTeamMode())teamEffects=collectTeamEffects(teamEffects,match,reduced);accumulator-=1/120;if(match.phase==='finished'){beginFinish(previousBodies);accumulator=0;break;}}updateHud();}
+ if(charge&&!document.hidden){
+  charge.age+=dt;
+  if(charge.age>=1.15)startChargedBattle();
+  else if(charge.age>=.85&&$('launch-callout').textContent!=='GO!')$('launch-callout').textContent='GO!';
+ }
+ if(skipObservation&&match?.phase==='active'&&!paused&&!document.hidden){
+  for(let count=0;count<180&&match.phase==='active';count++)match=step(match,1/120);
+  if(match.phase==='finished'){finished();skipObservation=false;}
+  updateHud();
+ }
+ const speed=tournamentBattle?.speed??1;
+ if(match?.phase==='active'&&!paused&&!document.hidden&&!skipObservation){accumulator+=dt*speed;let loops=0;while(accumulator>=1/120&&loops++<12*speed){const previousBodies=match.bodies;match=step(match,1/120);collectImpacts();if(isTeamMode())teamEffects=collectTeamEffects(teamEffects,match,reduced);accumulator-=1/120;if(match.phase==='finished'){beginFinish(previousBodies);accumulator=0;break;}}updateHud();}
  if(isTeamMode()&&match&&!paused&&!document.hidden){const next=advanceTeamEffects(teamEffects,dt);teamEffects=next.state;for(const cue of next.cues)gameAudio.play(cue);if(!resultShown&&teamFinishDone(teamEffects,match))finished();}
  if(finishEffect&&!document.hidden){
   const previousAge=finishEffect.age,wasDone=finishEffect.done;finishEffect=advanceFinishEffect(finishEffect,dt);
@@ -252,13 +368,50 @@ function resize(){const width=canvas.getBoundingClientRect().width;if(width>0)ca
 new ResizeObserver(resize).observe(canvas);
 async function init(){try{if(!ctx)throw new Error('Canvas unsupported');const response=await fetch('./regions.json?v=20261106-sort');if(!response.ok)throw new Error('Map load failed');regions=await response.json();if(!Array.isArray(regions)||regions.length<2)throw new Error('Invalid maps');
  for(const r of regions){if(!Array.isArray(r.points)||r.points.length<3||!r.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||typeof r.url!=='string'||!r.url.startsWith('/play/'))throw new Error('Invalid map');}
- flow=mountFlow({regions,getSelection:()=>({selected,opponent,mode,playerTeam,cpuTeam}),setMode:next=>{mode=next;({selected,opponent,playerTeam,cpuTeam}=newSelection(regions,mode));},select:(index,side)=>{
+ regionById=new Map(regions.map(region=>[region.id,region]));
+ flow=mountFlow({regions,getSelection:()=>({selected,opponent,mode,playerTeam,cpuTeam}),
+  onBattleBack:()=>{
+   if(tournamentBattle){tournamentBattle=null;tournamentUI.bracket();return true;}
+   if(mode==='quest'){
+    if(match?.phase==='active')questUI.saveBattleState(match);
+    flow.show('quest');questUI.render();return true;
+   }
+   return false;
+  },
+  setMode:next=>{tournamentBattle=null;mode=next;({selected,opponent,playerTeam,cpuTeam}=newSelection(regions,mode));},select:(index,side)=>{
   if(isTeamMode()){const choose=mode==='pref-team'?choosePrefecture:chooseCity;if(side==='cpu'){cpuTeam=choose(regions,cpuTeam,index);opponent=cpuTeam[0]??null;}else{playerTeam=choose(regions,playerTeam,index);selected=playerTeam[0]??null;}gameAudio.play('select');return;}
   if(side==='cpu'){opponent=index===selected?randomOpponent(regions,selected):index;}
   else{selected=index;if(opponent===index)opponent=randomOpponent(regions,selected);}
   gameAudio.play('select');
- },onVersus:()=>gameAudio.play('vs'),startBattle:reset,leave:()=>{gameAudio.stop();match=null;finishEffect=null;teamEffects=createTeamEffects();resultShown=false;criticalFlashes=[];lastImpactId=0;aim=null;paused=false;accumulator=0;last=0;controls(false);$('launch').hidden=false;$('result').hidden=true;$('pause-cover').hidden=true;}});
- questUI=mountQuest({container:$('quest-screen'),regions,onBattle:()=>{mode='quest';flow?.show('battle');},onExit:()=>{mode='single';flow?.show('title');}});$('start-quest').addEventListener('click',()=>{soundPreference.activate();questUI.show();});
+ },onVersus:()=>gameAudio.play('vs'),startBattle:reset,leave:()=>{gameAudio.stop();charge=null;$('launch-callout').hidden=true;match=null;finishEffect=null;teamEffects=createTeamEffects();resultShown=false;criticalFlashes=[];lastImpactId=0;aim=null;paused=false;accumulator=0;last=0;controls(false);$('launch').hidden=false;$('result').hidden=true;$('pause-cover').hidden=true;}});
+ tournamentUI=mountTournament({
+  container:$('tournament-screen'),regions,
+  show:()=>flow.show('tournament'),pick:options=>flow.chooseRegions(options),
+  onBattle:battle=>{
+   tournamentBattle=battle;
+   mode=battle.teams?'team':'single';
+   playerTeam=battle.left.map(region=>regions.indexOf(region));
+   cpuTeam=battle.right.map(region=>regions.indexOf(region));
+   [selected]=playerTeam;[opponent]=cpuTeam;
+   flow.show('vs');
+  },
+  onExit:()=>{tournamentBattle=null;flow.show('title');},
+ });
+ $('start-tournament').addEventListener('click',()=>{soundPreference.activate();tournamentUI.home();});
+ $('skip-observation').addEventListener('click',()=>{
+  if(!tournamentBattle||tournamentBattle.player||resultShown)return;
+  if(paused)setPause(false);
+  if(charge)startChargedBattle();
+  skipObservation=true;
+  gameAudio.stop();
+  $('skip-observation').disabled=true;
+ });
+ $('tournament-next').addEventListener('click',()=>{
+  tournamentBattle=null;
+  tournamentUI.bracket();
+ });
+ $('start-tournament').disabled=false;
+ questUI=mountQuest({container:$('quest-screen'),regions,pick:options=>flow.chooseRegions(options),onResume:()=>flow.show('quest'),onBattle:()=>{mode='quest';flow?.show('battle');},onExit:()=>{mode='single';tournamentBattle=null;flow?.show('title');}});$('start-quest').addEventListener('click',()=>{soundPreference.activate();questUI.show();});
  for(const id of ['start-exhibition','start-team','start-pref-team'])$(id).addEventListener('click',()=>soundPreference.activate());
  $('start-exhibition').disabled=false;$('start-team').disabled=false;$('start-pref-team').disabled=false;$('start-quest').disabled=false;$('shuffle').disabled=false;resize();requestAnimationFrame(tick);
  }catch(error){$('load-error').hidden=false;$('load-error').textContent='地図を読み込めませんでした。ページを再読み込みしてください。';$('status').textContent='地図を読み込めませんでした。ページを再読み込みしてください。';$('region-hint').textContent='通信環境をご確認ください。';$('arena-caption').textContent='読み込みエラー';console.error('City Blade initialization failed:',error);}}
