@@ -283,7 +283,7 @@
 
   /* ---- 公式PV (YouTube埋め込み) ---- */
   .pv{ max-width:880px; margin:0 auto; aspect-ratio:16/9; }
-  .pv iframe{ width:100%; height:100%; border:0; border-radius:18px; box-shadow:0 10px 28px rgba(0,0,0,.28); }
+  .pv iframe, .pv video{ display:block; width:100%; height:100%; border:0; border-radius:18px; box-shadow:0 10px 28px rgba(0,0,0,.28); }
 
   /* ---- audience ---- */
   .aud{ background:linear-gradient(160deg,var(--blue) 0%,var(--blue-deep) 100%); color:#fff; border-radius:18px; padding:30px 22px; text-align:center; }
@@ -416,6 +416,19 @@
             allowfullscreen></iframe>
   </div>
   <p class="lead"><a href="https://www.youtube.com/watch?v=5m9geDlWt8A">YouTubeで見る ↗</a></p>
+</section>
+
+<section class="wrap" aria-labelledby="event-pv-heading">
+  <h2 id="event-pv-heading">都道府県対抗戦 PV</h2>
+  <div class="pv">
+    <video controls playsinline preload="none" width="1280" height="720"
+           poster="/assets/japanmap/todofuken-taikosen-pv-poster.webp" aria-labelledby="event-pv-heading">
+      <source src="/assets/japanmap/todofuken-taikosen-pv.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="lead">応援する街を選び、パズルやクイズのクリアで得点を届けよう。<br>
+    <a href="/event/">都道府県対抗戦の日程・参加方法</a> ／ BGM <a href="https://music.storyinvention.com/">もみじばミュージック</a>
+  </p>
 </section>
 
 <!-- 実際のプレイの様子（PV直下・動画で一目で伝える） -->
