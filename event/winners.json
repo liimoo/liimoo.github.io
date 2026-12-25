@@ -1,7 +1,171 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-27T07:33:01+00:00",
+  "updated_at": "2026-12-25T21:18:55+00:00",
   "seasons": [
+    {
+      "id": 15,
+      "title": "第5回",
+      "ended_at": "2026-12-25T15:00:00+00:00",
+      "winners": [
+        {
+          "kind": "pref",
+          "code": "08",
+          "pref_code": "08",
+          "name": "茨城県",
+          "guide": {
+            "key": "08",
+            "name": "茨城県",
+            "pref": "茨城県",
+            "pref_code": "08",
+            "lead": "関東平野の東側に広がる農業県。日本第2の広さの霞ヶ浦と、筑波の研究学園都市があります。",
+            "hook": "風土記に「土地は肥え、海山の幸に恵まれる」と書かれた古代からの豊かな国。",
+            "history": "茨城県は古代の常陸国で、『常陸国風土記』に「土地は肥え、海山の幸に恵まれる」と記された豊かな土地でした。鹿島神宮は大和朝廷の東方経営の拠点で、藤原氏の氏神である春日大社にも分霊されています。中世は佐竹氏が県北を長く治めましたが、関ヶ原の後に秋田へ移されました。江戸時代は水戸徳川家を筆頭に多くの藩に分かれます。明治以降は東京へ野菜を送る近郊農業が発達し、農業産出額は全国トップクラス。1963年に筑波研究学園都市の建設が決まり、国の研究機関が次々に移転しました。2005年のつくばエクスプレス開通で東京との距離が一気に縮まっています。",
+            "spots": [
+              {
+                "name": "国営ひたち海浜公園",
+                "reading": "こくえいひたちかいひんこうえん",
+                "desc": "春はネモフィラで丘一面が青く、秋はコキアが赤く染まります。",
+                "photo": {
+                  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Ferris_wheel_of_the_Hitachi_beach_park%2Chitachi-kaihin-koen%2Chitachinaka-city%2Cjapan.JPG/960px-Ferris_wheel_of_the_Hitachi_beach_park%2Chitachi-kaihin-koen%2Chitachinaka-city%2Cjapan.JPG",
+                  "author": "katorisi",
+                  "license": "CC BY-SA 3.0",
+                  "page": "https://commons.wikimedia.org/wiki/File:Ferris_wheel_of_the_Hitachi_beach_park,hitachi-kaihin-koen,hitachinaka-city,japan.JPG"
+                }
+              },
+              {
+                "name": "袋田の滝",
+                "reading": "ふくろだのたき",
+                "desc": "高さ120mを4段に落ちる日本三名瀑のひとつ。冬は凍りついた氷瀑になります。",
+                "photo": {
+                  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Fukuroda_Falls_38.jpg/960px-Fukuroda_Falls_38.jpg",
+                  "author": "Σ64",
+                  "license": "CC BY 3.0",
+                  "page": "https://commons.wikimedia.org/wiki/File:Fukuroda_Falls_38.jpg"
+                }
+              },
+              {
+                "name": "筑波山",
+                "reading": "つくばさん",
+                "desc": "男体山と女体山の二峰からなる標高877mの山。ケーブルカーとロープウェイで登れます。",
+                "photo": {
+                  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg/960px-Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg",
+                  "author": "RESPITE",
+                  "license": "Public domain",
+                  "page": "https://commons.wikimedia.org/wiki/File:Mount_Tsukuba_seen_from_the_WSW_(2006).jpg"
+                }
+              },
+              {
+                "name": "大洗磯前神社",
+                "reading": "おおあらいいそさきじんじゃ",
+                "desc": "岩礁に立つ神磯の鳥居。波しぶきの向こうから昇る朝日が有名です。",
+                "photo": {
+                  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/%E5%A4%A7%E6%B4%97%E7%A3%AF%E5%89%8D%E7%A5%9E%E7%A4%BE_%E5%A2%83%E5%86%85.JPG/960px-%E5%A4%A7%E6%B4%97%E7%A3%AF%E5%89%8D%E7%A5%9E%E7%A4%BE_%E5%A2%83%E5%86%85.JPG",
+                  "author": "Saigen Jiro",
+                  "license": "Public domain",
+                  "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E6%B4%97%E7%A3%AF%E5%89%8D%E7%A5%9E%E7%A4%BE_%E5%A2%83%E5%86%85.JPG"
+                }
+              },
+              {
+                "name": "鹿島神宮",
+                "reading": "かしまじんぐう",
+                "desc": "神武天皇の時代の創建と伝わる古社。全国約600の鹿島神社の総本宮です。",
+                "photo": {
+                  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Kashima-jingu_haiden-1.JPG/960px-Kashima-jingu_haiden-1.JPG",
+                  "author": "Saigen Jiro",
+                  "license": "CC0",
+                  "page": "https://commons.wikimedia.org/wiki/File:Kashima-jingu_haiden-1.JPG"
+                }
+              }
+            ],
+            "souvenirs": [
+              {
+                "name": "干し芋",
+                "desc": "生産量日本一。ひたちなか市周辺が本場で、甘さが凝縮されています。"
+              },
+              {
+                "name": "メロン",
+                "desc": "茨城県はメロンの生産量日本一。鉾田市が中心です。"
+              },
+              {
+                "name": "あんこう",
+                "desc": "冬の北茨城の味覚。あんこう鍋のセットで持ち帰れます。"
+              },
+              {
+                "name": "笠間焼",
+                "desc": "江戸時代からの陶器。自由な作風で若い作家が多い産地です。"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "city",
+          "code": "08220",
+          "pref_code": "08",
+          "name": "つくば市",
+          "guide": {
+            "key": "tsukuba",
+            "name": "つくば市",
+            "pref": "茨城県",
+            "pref_code": "08",
+            "lead": "つくば市には、古代の役所の倉庫跡や、小田氏が築いた城の跡が残ります。身近な科学にふれられる科学館もあります。",
+            "hook": "古代の倉庫跡から、科学万博生まれの科学館へ",
+            "history": "古代には平沢の台地に役所の倉庫が並びました。時代が下って1985年、筑波研究学園都市で国際科学技術博覧会が開かれました。",
+            "spots": [
+              {
+                "name": "つくばエキスポセンター",
+                "reading": "つくばえきすぽせんたー",
+                "desc": "科学万博を記念して建てられた施設です。閉幕後は科学館となり、身近な科学や新しい技術を紹介しています。",
+                "photo": {
+                  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Tsukuba_%289975806953%29.jpg/960px-Tsukuba_%289975806953%29.jpg",
+                  "author": "Guilhem Vellut from Annecy, France",
+                  "license": "CC BY 2.0",
+                  "page": "https://commons.wikimedia.org/wiki/File:Tsukuba_(9975806953).jpg"
+                }
+              },
+              {
+                "name": "平沢官衙遺跡",
+                "reading": "ひらさわかんがいせき",
+                "desc": "台地の中央に倉庫が並び、その一帯を大きな溝が囲んでいたと考えられています。発掘調査で、倉庫を何度も建て替えたことが分かりました。",
+                "photo": {
+                  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Hirasawa_Kanga_Site%2C_gaikan.jpg/960px-Hirasawa_Kanga_Site%2C_gaikan.jpg",
+                  "author": "Saigen Jiro",
+                  "license": "CC0",
+                  "page": "https://commons.wikimedia.org/wiki/File:Hirasawa_Kanga_Site,_gaikan.jpg"
+                }
+              },
+              {
+                "name": "小田城跡",
+                "reading": "おだじょうあと",
+                "desc": "小田氏が平地に築いた城の跡です。本丸を囲んでいた土塁や堀の跡に、城の守り方が表れています。",
+                "photo": null
+              },
+              {
+                "name": "旧矢中家住宅 本館",
+                "reading": "きゅうやなかけじゅうたく ほんかん",
+                "desc": "建材を研究した矢中龍次郎の住まいです。1942年に建てた木造の本館には、自ら発明した防水剤を使っています。",
+                "photo": null
+              },
+              {
+                "name": "金田官衙遺跡",
+                "reading": "こんだかんがいせき",
+                "desc": "桜川西岸の低地を望む台地にあった古代の役所の跡です。中学校の校庭を広げる工事で、建物の柱の跡と大量の炭化した米が見つかりました。",
+                "photo": null
+              }
+            ],
+            "souvenirs": [
+              {
+                "name": "筑波名産福来みかん入り七味唐がらし",
+                "desc": "自家栽培の福来みかんと山椒を使い、市内で手作りする七味です。みかんの香りとほのかな甘みが楽しめます。"
+              },
+              {
+                "name": "スパイス漬物",
+                "desc": "つくば市産の野菜を中心に、香辛料で漬け込んだ瓶詰めです。一本ずつ手作りしています。"
+              }
+            ]
+          }
+        }
+      ]
+    },
     {
       "id": 14,
       "title": "第4回",

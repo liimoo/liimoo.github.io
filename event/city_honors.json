@@ -1,7 +1,57 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-25T21:19:19+00:00",
+  "updated_at": "2026-12-25T21:18:55+00:00",
   "records": [
+    {
+      "season_id": 15,
+      "season_title": "第5回",
+      "ended_at": "2026-12-25T15:00:00+00:00",
+      "pref_code": "08",
+      "pref_name": "茨城県",
+      "name": "つくば市",
+      "city_code": "08220",
+      "rank": 1
+    },
+    {
+      "season_id": 15,
+      "season_title": "第5回",
+      "ended_at": "2026-12-25T15:00:00+00:00",
+      "pref_code": "36",
+      "pref_name": "徳島県",
+      "name": "徳島市",
+      "city_code": "36201",
+      "rank": 2
+    },
+    {
+      "season_id": 15,
+      "season_title": "第5回",
+      "ended_at": "2026-12-25T15:00:00+00:00",
+      "pref_code": "22",
+      "pref_name": "静岡県",
+      "name": "藤枝市",
+      "city_code": "22214",
+      "rank": 3
+    },
+    {
+      "season_id": 15,
+      "season_title": "第5回",
+      "ended_at": "2026-12-25T15:00:00+00:00",
+      "pref_code": "23",
+      "pref_name": "愛知県",
+      "name": "西尾市",
+      "city_code": "23213",
+      "rank": 4
+    },
+    {
+      "season_id": 15,
+      "season_title": "第5回",
+      "ended_at": "2026-12-25T15:00:00+00:00",
+      "pref_code": "03",
+      "pref_name": "岩手県",
+      "name": "滝沢市",
+      "city_code": "03216",
+      "rank": 5
+    },
     {
       "season_id": 14,
       "season_title": "第4回",
