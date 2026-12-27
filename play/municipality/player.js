@@ -5,6 +5,8 @@
 
   const svgNS = "http://www.w3.org/2000/svg";
   const pageSize = 12;
+  const colors = ["#4dabf7", "#ea705f", "#159d84", "#e29b24", "#8b6bce", "#d674a6",
+                  "#56a546", "#5287bf", "#d08751", "#3aa7b4", "#bf705f", "#8975b3"];
   game.innerHTML = '<button type="button" class="primary" id="game-start">パズルを始める</button><p role="status" id="load-message"></p>';
   game.dataset.state = "idle";
   const start = document.getElementById("game-start");
@@ -35,20 +37,22 @@
   function play({pieces, box}) {
     game.innerHTML = `
       <div class="game-head"><strong id="puzzle-progress"></strong>
+        <span class="clock">タイム <strong id="puzzle-time">0.0秒</strong></span>
+        <button type="button" id="puzzle-sound" aria-pressed="true">音オン</button>
         <button type="button" id="game-reset">やり直す</button></div>
-      <p class="map-instructions">ピースを選び、地図の同じ形をタップ。拡大した地図はなぞると移動できます。</p>
-      <svg id="puzzle-board" role="img" aria-label="配置する地図" tabindex="0"></svg>
+      <div class="board-frame"><svg id="puzzle-board" tabindex="0" role="group" aria-label="配置する地図" aria-describedby="puzzle-help"></svg>
+        <div id="puzzle-clear" role="status" hidden><strong>クリア！</strong><span id="clear-time"></span></div></div>
       <div class="map-tools">
         <button type="button" id="zoom-in" aria-label="地図を拡大">＋</button>
         <button type="button" id="zoom-out" aria-label="地図を縮小">−</button>
         <button type="button" id="map-fit">全体</button>
         <button type="button" id="piece-hint">ヒント</button>
       </div>
-      <p id="piece-status" role="status"></p>
-      <div class="tray-head"><strong>ピース</strong>
+      <div class="tray-head"><p id="piece-status" role="status"></p>
         <div class="tray-pages"><button type="button" id="tray-prev" aria-label="前のピース一覧">‹</button>
         <span id="tray-page"></span><button type="button" id="tray-next" aria-label="次のピース一覧">›</button></div></div>
-      <div id="piece-tray"></div>
+      <div id="piece-tray" aria-label="ピースのトレイ"></div>
+      <p id="puzzle-help" class="map-instructions">トレイを横に送ってピースを探し、上の地図へドラッグ。タップでも置けます。キーボードではピースを選んで Enter、左右キーで置く場所を選んで Enter。</p>
       <div class="reset-panel" hidden><p>このコースを最初から遊びますか？</p>
         <button type="button" id="reset-yes">最初から遊ぶ</button>
         <button type="button" id="reset-no">続ける</button></div>`;
@@ -72,6 +76,80 @@
     let hinted = null;
     let boardPointer = null;
     let trayPointer = null;
+    let keyboardTarget = null;
+    let audio = null;
+    let muted = false;
+    let elapsed = 0;
+    let runningSince = null;
+    let timer = null;
+    const elapsedKey = storageKey + ":elapsed";
+    try {
+      elapsed = Math.max(0, Number(localStorage.getItem(elapsedKey)) || 0);
+      muted = localStorage.getItem("municipal-map:muted") === "1";
+    } catch { /* Preferences and progress also work in memory. */ }
+
+    function timeMs() {
+      return elapsed + (runningSince === null ? 0 : performance.now() - runningSince);
+    }
+    function renderTime() {
+      el("puzzle-time").textContent = (timeMs() / 1000).toFixed(1) + "秒";
+    }
+    function startTime() {
+      if (runningSince !== null || placed.size === pieces.length) return;
+      runningSince = performance.now();
+      timer = setInterval(renderTime, 100);
+    }
+    function stopTime() {
+      elapsed = timeMs();
+      runningSince = null;
+      clearInterval(timer);
+      renderTime();
+    }
+    function saveTime() {
+      try { localStorage.setItem(elapsedKey, String(timeMs())); } catch { /* optional */ }
+    }
+    let pausedByVisibility = false;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && runningSince !== null) {
+        pausedByVisibility = true;
+        stopTime();
+        saveTime();
+      } else if (!document.hidden && pausedByVisibility) {
+        pausedByVisibility = false;
+        startTime();
+      }
+    });
+    window.addEventListener("pagehide", saveTime);
+
+    function sound(freq, duration, delay = 0) {
+      if (muted) return;
+      try {
+        audio ||= new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === "suspended") audio.resume().catch(() => {});
+        const oscillator = audio.createOscillator(), gain = audio.createGain();
+        const t = audio.currentTime + delay;
+        oscillator.frequency.value = freq;
+        gain.gain.setValueAtTime(.0001, t);
+        gain.gain.linearRampToValueAtTime(.12, t + .01);
+        gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start(t);
+        oscillator.stop(t + duration + .01);
+      } catch { /* Sound is optional. */ }
+    }
+    function updateSound() {
+      el("puzzle-sound").textContent = muted ? "音オフ" : "音オン";
+      el("puzzle-sound").setAttribute("aria-pressed", String(!muted));
+    }
+    el("puzzle-sound").onclick = () => {
+      muted = !muted;
+      updateSound();
+      try { localStorage.setItem("municipal-map:muted", muted ? "1" : "0"); } catch { /* optional */ }
+      sound(620, .08);
+    };
+    updateSound();
+    renderTime();
 
     const [left, top, width, height] = box;
     const padding = Math.max(width, height) * 0.035;
@@ -81,6 +159,7 @@
       const path = document.createElementNS(svgNS, "path");
       path.id = "municipal-piece-" + index;
       path.dataset.slot = index;
+      path.style.setProperty("--piece-color", colors[index % colors.length]);
       path.setAttribute("fill-rule", "evenodd");
       path.setAttribute("d", piece.d);
       path.classList.toggle("solved", placed.has(index));
@@ -115,8 +194,10 @@
       hinted = null;
     }
     function select(index) {
-      clearHint();
+      if (selected !== index) clearHint();
+      clearKeyboard();
       selected = index;
+      startTime();
       for (const button of tray.children) {
         button.setAttribute("aria-pressed", String(Number(button.dataset.piece) === index));
       }
@@ -142,16 +223,19 @@
     };
 
     function goToPage(nextPage) {
+      const scrollLeft = page === nextPage ? tray.scrollLeft : 0;
       page = nextPage;
       selected = null;
       clearHint();
+      clearKeyboard();
       el("piece-hint").disabled = true;
-      status.textContent = "下のピースから一つ選んでください。";
+      status.textContent = "ピースを地図へドラッグ";
       const fragment = document.createDocumentFragment();
       for (let i = page*pageSize; i < Math.min((page+1)*pageSize, pieces.length); i++) {
         const piece = pieces[i];
         const button = document.createElement("button");
         button.type = "button";
+        button.style.setProperty("--piece-color", colors[i % colors.length]);
         button.dataset.piece = i;
         button.disabled = placed.has(i);
         button.setAttribute("aria-pressed", "false");
@@ -174,6 +258,7 @@
         fragment.append(button);
       }
       tray.replaceChildren(fragment);
+      tray.scrollLeft = scrollLeft;
       el("tray-page").textContent = (page+1) + " / " + totalPages;
       el("tray-prev").disabled = page === 0;
       el("tray-next").disabled = page+1 === totalPages;
@@ -190,7 +275,10 @@
       const complete = placed.size === pieces.length;
       game.dataset.state = complete ? "complete" : "playing";
       el("puzzle-progress").textContent = placed.size + " / " + pieces.length + " ピース";
+      el("puzzle-clear").hidden = !complete;
       if (complete) {
+        stopTime();
+        el("clear-time").textContent = "完成タイム " + el("puzzle-time").textContent;
         view = [...world];
         drawView();
         status.textContent = "完成！ " + pieces.length + "ピースの地図がそろいました。";
@@ -205,8 +293,16 @@
         status.textContent = "もう少し！ " + pieces[index].name + "と同じ形を探しましょう。";
         return;
       }
+      place(index);
+    }
+    function place(index) {
+      if (placed.has(index)) return;
       clearHint();
       placed.add(index);
+      saveTime();
+      sound(620, .08);
+      sound(880, .12, .055);
+      if (placed.size === pieces.length) sound(1180, .18, .14);
       try {
         localStorage.setItem(storageKey, JSON.stringify(Array.from(placed, i => [i, pieces[i].name])));
       } catch { /* Gameplay also works without persistence. */ }
@@ -219,7 +315,7 @@
     }
     // A tap places the selected shape; dragging the map pans instead.
     board.onpointerdown = event => {
-      if (boardPointer || event.button !== 0) return;
+      if (boardPointer || trayPointer || event.button !== 0) return;
       boardPointer = {id:event.pointerId,x:event.clientX,y:event.clientY,view:[...view],moved:false};
       board.setPointerCapture(event.pointerId);
     };
@@ -240,7 +336,49 @@
       if (tap) placeAt(event.clientX, event.clientY);
     };
     board.onpointercancel = () => { boardPointer = null; };
+    function clearKeyboard() {
+      if (keyboardTarget !== null) shapes[keyboardTarget].classList.remove("keyboard-target");
+      keyboardTarget = null;
+    }
+    function chooseSlot(step) {
+      if (selected === null) return;
+      let index = keyboardTarget ?? -1;
+      clearKeyboard();
+      do { index = (index + step + pieces.length) % pieces.length; } while (placed.has(index));
+      keyboardTarget = index;
+      shapes[index].classList.add("keyboard-target");
+      status.textContent = pieces[selected].name + "の置き場所：" + pieces[index].name + "。Enterで決定";
+      const [x, y, w, h] = pieces[index].focusBox || pieces[index].box;
+      if (x < view[0] || y < view[1] || x + w > view[0] + view[2] || y + h > view[1] + view[3]) {
+        zoom(Math.max(1, w * 2 / view[2], h * 2 / view[3]), x + w / 2, y + h / 2);
+      }
+    }
+    tray.onkeydown = event => {
+      const button = event.target.closest("button[data-piece]");
+      if (!button || button.disabled || !["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      select(Number(button.dataset.piece));
+      chooseSlot(1);
+      board.focus();
+    };
     board.onkeydown = event => {
+      if (selected !== null && ["ArrowLeft", "ArrowRight", "Enter", " ", "Escape"].includes(event.key)) {
+        event.preventDefault();
+        if (event.key === "Escape") {
+          clearKeyboard();
+          tray.querySelector('[aria-pressed="true"]')?.focus();
+        } else if (event.key.startsWith("Arrow")) {
+          chooseSlot(event.key === "ArrowLeft" ? -1 : 1);
+        } else if (keyboardTarget === null) {
+          chooseSlot(1);
+        } else if (keyboardTarget === selected) {
+          place(selected);
+          (tray.querySelector("button:enabled") || el("game-reset")).focus();
+        } else {
+          status.textContent = "もう少し！ 左右キーで別の場所を選んでください。";
+        }
+        return;
+      }
       const step = 0.15;
       switch (event.key) {
         case "ArrowLeft": view[0] -= step*view[2]; break;
@@ -252,26 +390,112 @@
       event.preventDefault();
       drawView();
     };
+
+    function anchorAt(thumbnail, piece, event) {
+      const [x, y, w, h] = piece.focusBox || piece.box;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(thumbnail.getScreenCTM().inverse());
+      if (point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h) return point;
+      return new DOMPoint(x + w / 2, y + h / 2);
+    }
+    function beginDrag(drag) {
+      select(drag.index);
+      const piece = pieces[drag.index];
+      const layer = document.createElement("div");
+      layer.className = "piece-drag-layer";
+      layer.setAttribute("aria-hidden", "true");
+      const ghost = document.createElementNS(svgNS, "svg");
+      ghost.id = "piece-ghost";
+      ghost.dataset.piece = drag.index;
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", piece.d);
+      path.setAttribute("fill", colors[drag.index % colors.length]);
+      path.setAttribute("fill-rule", "evenodd");
+      path.setAttribute("vector-effect", "non-scaling-stroke");
+      ghost.append(path);
+      layer.append(ghost);
+      document.body.append(layer);
+      drag.layer = layer;
+      drag.ghost = ghost;
+      drag.button.classList.add("held");
+      sound(300, .06);
+    }
+    function moveGhost(drag, event) {
+      const [x, y, w, h] = pieces[drag.index].box;
+      const scale = board.getScreenCTM().a;
+      // Translate all islands by the same amount as the grabbed point. Crop the
+      // SVG viewport to the visible screen at high zoom, never its map scale.
+      const originX = event.clientX - (drag.anchor.x - x) * scale;
+      const originY = event.clientY - (drag.anchor.y - y) * scale;
+      const left = Math.max(0, originX - 2), top = Math.max(0, originY - 2);
+      const width = Math.max(.01, Math.min(innerWidth, originX + w * scale + 2) - left);
+      const height = Math.max(.01, Math.min(innerHeight, originY + h * scale + 2) - top);
+      drag.ghost.setAttribute("viewBox", [x + (left-originX)/scale, y + (top-originY)/scale,
+        width/scale, height/scale].join(" "));
+      Object.assign(drag.ghost.style, {
+        width: width + "px", height: height + "px", left: left + "px", top: top + "px"
+      });
+    }
+    function cancelDrag() {
+      const drag = trayPointer;
+      trayPointer = null;
+      if (!drag) return;
+      drag.layer?.remove();
+      drag.button.classList.remove("held");
+      if (drag.button.hasPointerCapture(drag.id)) drag.button.releasePointerCapture(drag.id);
+    }
+    function drop(drag, event) {
+      if (!board.contains(document.elementFromPoint(event.clientX, event.clientY))) return false;
+      const transform = board.getScreenCTM();
+      const target = drag.anchor.matrixTransform(transform);
+      const [, , w, h] = pieces[drag.index].focusBox || pieces[drag.index].box;
+      const tolerance = Math.min(26, Math.max(4, Math.min(w, h) * transform.a * .32));
+      if (Math.hypot(event.clientX-target.x, event.clientY-target.y) > tolerance) return false;
+      place(drag.index);
+      return true;
+    }
     tray.onpointerdown = event => {
       const button = event.target.closest("button[data-piece]");
-      if (!button || button.disabled || event.button !== 0 || trayPointer) return;
-      trayPointer = {button,id:event.pointerId,x:event.clientX,y:event.clientY};
+      if (!button || button.disabled || event.button !== 0 || !event.isPrimary || trayPointer || boardPointer) return;
+      const index = Number(button.dataset.piece);
+      trayPointer = {button, index, id:event.pointerId, x:event.clientX, y:event.clientY,
+        anchor:anchorAt(button.querySelector("svg"), pieces[index], event)};
       button.setPointerCapture(event.pointerId);
-      select(Number(button.dataset.piece));
+    };
+    tray.onpointermove = event => {
+      const drag = trayPointer;
+      if (drag?.id !== event.pointerId) return;
+      if (!drag.ghost) {
+        const dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y);
+        if (event.pointerType === "touch" && dx > 8 && dx > dy) { cancelDrag(); return; }
+        if (Math.max(dx, dy) < (event.pointerType === "touch" ? 7 : 3)) return;
+        beginDrag(drag);
+      }
+      moveGhost(drag, event);
     };
     tray.onpointerup = event => {
-      if (trayPointer?.id !== event.pointerId) return;
-      const dragged = Math.hypot(event.clientX-trayPointer.x,event.clientY-trayPointer.y) > 6;
-      trayPointer = null;
-      if (dragged) placeAt(event.clientX,event.clientY);
+      const drag = trayPointer;
+      if (drag?.id !== event.pointerId) return;
+      cancelDrag();
+      if (drag.ghost && !drop(drag, event)) {
+        status.textContent = pieces[drag.index].name + "をもう一度ドラッグしてみましょう。";
+      }
     };
-    tray.onpointercancel = () => { trayPointer = null; };
+    tray.onpointercancel = tray.onlostpointercapture = event => {
+      if (trayPointer?.id === event.pointerId) cancelDrag();
+    };
+    window.addEventListener("blur", cancelDrag);
 
     el("game-reset").onclick = () => { resetPanel.hidden = false; el("reset-no").focus(); };
     el("reset-no").onclick = () => { resetPanel.hidden = true; el("game-reset").focus(); };
     el("reset-yes").onclick = () => {
       resetPanel.hidden = true;
+      cancelDrag();
       placed.clear();
+      stopTime();
+      elapsed = 0;
+      pausedByVisibility = false;
+      renderTime();
+      saveTime();
       try { localStorage.removeItem(storageKey); } catch { /* optional */ }
       shapes.forEach(path => path.classList.remove("solved"));
       view = [...world];
