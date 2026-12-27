@@ -271,6 +271,16 @@
       if (button && !button.disabled) select(Number(button.dataset.piece));
     };
 
+    function track(eventName, mode) {
+      try {
+        window.gtag?.("event", eventName, {
+          course_code: game.dataset.course, piece_count: pieces.length,
+          page_path: location.pathname, play_mode: mode
+        });
+      } catch { /* Measurement must never interrupt a game. */ }
+    }
+
+    let mode = placed.size ? "resume" : "new";
     function updateProgress() {
       const complete = placed.size === pieces.length;
       game.dataset.state = complete ? "complete" : "playing";
@@ -312,6 +322,7 @@
       goToPage(remainingOnPage || next < 0 ? page : Math.floor(next/pageSize));
       status.textContent = pieces[index].name + "が入りました。次のピースを選んでください。";
       updateProgress();
+      if (placed.size === pieces.length) track("municipal_puzzle_complete", mode);
     }
     // A tap places the selected shape; dragging the map pans instead.
     board.onpointerdown = event => {
@@ -502,11 +513,14 @@
       drawView();
       goToPage(0);
       updateProgress();
+      mode = "restart";
+      track("municipal_puzzle_start", mode);
       el("game-reset").focus();
     };
     drawView();
     const first = pieces.findIndex((_, i) => !placed.has(i));
     goToPage(first < 0 ? 0 : Math.floor(first/pageSize));
     updateProgress();
+    if (placed.size < pieces.length) track("municipal_puzzle_start", mode);
   }
 })();
