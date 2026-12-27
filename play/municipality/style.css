@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  color: #172f36;
+  background: #f5f7f3;
+  --green: #14634f;
+  --border: #c9d8ce;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; line-height: 1.65; }
+a { color: var(--green); text-underline-offset: .2em; }
+.wrap { width: min(100% - 32px, 860px); margin: 0 auto; padding-block: 20px 48px; }
+.crumb { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; font-size: .85rem; color: #435d59; }
+.eyebrow { color: var(--green); font-size: .88rem; font-weight: 700; }
+h1, h2, h3 { line-height: 1.4; overflow-wrap: anywhere; }
+h1 { margin: .55em 0 .2em; font-size: clamp(1.6rem, 5vw, 2.75rem); letter-spacing: .015em; }
+h2 { margin: 1.2em 0 .45em; font-size: 1.3rem; }
+.lead { margin-block: .55em 1em; color: #405854; }
+.panel { background: white; border: 1px solid var(--border); border-radius: 14px; padding: clamp(12px, 2vw, 22px); }
+.course-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill,minmax(min(12rem,100%),1fr)); padding: 0; gap: 8px; }
+.course-list a { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; height: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px; background: white; font-weight: 650; text-decoration: none; }
+.course-list a:hover { border-color: var(--green); text-decoration: underline; }
+:focus-visible { outline: 3px solid #125d96; outline-offset: 2px; }
+#game { position: relative; }
+#game button { min-width: 44px; min-height: 44px; padding: 5px 12px; color: #174b43; border: 1px solid #aabfb7; border-radius: 8px; background: white; cursor: pointer; font: inherit; font-size: .95rem; font-weight: 650; line-height: 1.35; }
+#game button.primary { width: min(100%, 22rem); min-height: 52px; background: var(--green); color: white; font-size: 1.05rem; }
+#game button:disabled { opacity: .52; cursor: default; }
+#game button:not(:disabled):hover { border-color: var(--green); }
+#game button:focus-visible { position: relative; z-index: 1; }
+.game-head, .tray-head, .map-tools, .tray-pages { display: flex; align-items: center; gap: 6px; }
+.game-head, .tray-head { justify-content: space-between; }
+#puzzle-progress { color: var(--green); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.map-instructions { color: #52645e; margin: .4em 0; font-size: .88rem; }
+#puzzle-board { display: block; width: 100%; height: min(44vh, 435px); min-height: 180px; border: 1px solid #abc8c5; border-radius: 12px; background: #e7f3f3; touch-action: pan-y; }
+#puzzle-board.zoomed { touch-action: none; }
+#puzzle-board path { fill: #faf9ee; stroke: #657b70; stroke-width: .8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#puzzle-board path.solved { fill: #70b09a; stroke: #46685d; }
+#puzzle-board path.hint { fill: #ffd075; stroke: #884c00; stroke-width: 2; }
+.map-tools { margin-block: 6px; flex-wrap: wrap; }
+#game #piece-hint { margin-inline-start: auto; }
+#piece-status { margin: .5em 0; min-height: 1.65em; color: var(--green); font-weight: 650; }
+#tray-page { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
+#piece-tray { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(7.5rem,100%),1fr)); gap: 5px; margin-top: 6px; }
+#piece-tray button { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; padding: 6px; user-select: none; -webkit-user-select: none; touch-action: none; }
+#piece-tray button svg { width: 30px; height: 29px; flex-shrink: 0; fill: #48927a; }
+#piece-tray button span { overflow-wrap: anywhere; font-size: .88rem; }
+#piece-tray rt { font-weight: 400; font-size: .64em; }
+#piece-tray button[aria-pressed="true"] { outline: 2px solid var(--green); outline-offset: -2px; background: #e6f2e9; }
+#piece-tray button:disabled { background: #e2e9e4; }
+.reset-panel { position: absolute; inset: 0 0 auto; padding: 16px; background: white; border: 2px solid var(--green); border-radius: 12px; box-shadow: 0 5px 20px #253a3622; }
+.reset-panel p { margin: 0 0 10px; }
+#game[data-state="complete"] #piece-status { background: #e6f2e9; padding: 12px; border-radius: 7px; }
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 22px); padding-block: 12px 30px; }
+  #piece-tray { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  #piece-tray button { flex-direction: column; gap: 2px; }
+}
+.region-map { display: block; width: 100%; height: clamp(230px, 46vh, 365px); margin-block: .85em; border: 1px solid #abc8c5; border-radius: 12px; background: #e7f3f3; }
+.region-map path { fill: #d5e5d8; stroke: #526d62; stroke-width: .8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.region-map a { cursor: pointer; }
+.region-map a:hover path, .region-map a:focus-visible path { fill: #f4bd67; stroke: #644413; stroke-width: 2; }
+
+@media (pointer: coarse) {
+  #piece-tray button { touch-action: pan-y; }
+}
