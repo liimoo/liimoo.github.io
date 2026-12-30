@@ -76,6 +76,7 @@
     let hinted = null;
     let boardPointer = null;
     let trayPointer = null;
+    let trayGesture = null;
     let keyboardTarget = null;
     let audio = null;
     let muted = false;
@@ -155,6 +156,18 @@
     const padding = Math.max(width, height) * 0.035;
     const world = [left-padding, top-padding, width+2*padding, height+2*padding];
     let view = [...world];
+    let assisted = false;
+
+    // Scroll only when needed, keeping both ends of a drag visible.
+    function showPlayArea() {
+      const top = game.getBoundingClientRect().top;
+      const bottom = tray.getBoundingClientRect().bottom;
+      const height = window.visualViewport?.height || innerHeight;
+      if (top >= 0 && bottom <= height - 6) return;
+      const boardTop = board.getBoundingClientRect().top;
+      const first = bottom - top <= height - 12 ? top : boardTop;
+      window.scrollBy(0, first - Math.max(6, (height - (bottom - first)) / 2));
+    }
     const shapes = pieces.map((piece, index) => {
       const path = document.createElementNS(svgNS, "path");
       path.id = "municipal-piece-" + index;
@@ -185,9 +198,14 @@
       view = [x-world[2]*fraction/2, y-world[3]*fraction/2, world[2]*fraction, world[3]*fraction];
       drawView();
     }
+    function fitMap() {
+      assisted = false;
+      view = [...world];
+      drawView();
+    }
     el("zoom-in").onclick = () => zoom(0.5);
     el("zoom-out").onclick = () => zoom(2);
-    el("map-fit").onclick = () => { view = [...world]; drawView(); };
+    el("map-fit").onclick = fitMap;
 
     function clearHint() {
       if (hinted !== null) shapes[hinted].classList.remove("hint");
@@ -208,28 +226,26 @@
       if (selected === null) return;
       const piece = pieces[selected];
       const [x,y,w,h] = piece.focusBox || piece.box;
+      assisted = true;
       // Give small town polygons enough screen space even on the largest courses.
       const fraction = Math.min(1, Math.max(w/world[2], h/world[3]) * 3);
       zoom(fraction * world[2] / view[2], x+w/2, y+h/2);
       shapes[selected].classList.add("hint");
       hinted = selected;
-      // A phone user may have scrolled to the tray. Bring the whole board back
-      // into view; WebKit scrollIntoView on an SVG can use its artwork bounds.
-      const rect = board.getBoundingClientRect();
-      if (rect.top < 0 || rect.bottom > innerHeight) {
-        window.scrollBy(0, rect.top - Math.max(8, (innerHeight - rect.height) / 2));
-      }
       status.textContent = piece.name + (piece.focusBox ? "の主な部分を拡大しました。" : "の場所を色で示しました。");
+      showPlayArea();
     };
 
     function goToPage(nextPage) {
       const scrollLeft = page === nextPage ? tray.scrollLeft : 0;
+      if (assisted) fitMap();
       page = nextPage;
       selected = null;
       clearHint();
       clearKeyboard();
       el("piece-hint").disabled = true;
-      status.textContent = "ピースを地図へドラッグ";
+      status.textContent = pieces.length > 100 && matchMedia("(pointer: coarse)").matches
+        ? "小さなピースはタップで拡大" : "ピースを地図へドラッグ";
       const fragment = document.createDocumentFragment();
       for (let i = page*pageSize; i < Math.min((page+1)*pageSize, pieces.length); i++) {
         const piece = pieces[i];
@@ -268,7 +284,23 @@
     el("tray-next").onclick = () => goToPage(page+1);
     tray.onclick = event => {
       const button = event.target.closest("button[data-piece]");
-      if (button && !button.disabled) select(Number(button.dataset.piece));
+      if (!button || button.disabled || (event.detail && trayGesture === "drag")) return;
+      const index = Number(button.dataset.piece);
+      select(index);
+      // Only a tap can reframe the board. A drag must retain its original scale.
+      // WebKit may send a compatibility mouse click after a touch pointer.
+      if (!event.detail || trayGesture !== "touch") return;
+      if (assisted) fitMap();
+      if (view[2] < world[2]) return;
+      const piece = pieces[index];
+      const [x, y, w, h] = piece.focusBox || piece.box;
+      if (Math.min(w, h) * board.getScreenCTM().a >= 24) return;
+      // Show the surrounding area. The exact outline stays hidden until ヒント.
+      const fraction = Math.min(.5, Math.max(w/world[2], h/world[3]) * 6);
+      zoom(fraction, x+w/2, y+h/2);
+      assisted = true;
+      status.textContent = piece.name + "の周辺を拡大しました。";
+      showPlayArea();
     };
 
     function track(eventName, mode) {
@@ -459,7 +491,8 @@
       const transform = board.getScreenCTM();
       const target = drag.anchor.matrixTransform(transform);
       const [, , w, h] = pieces[drag.index].focusBox || pieces[drag.index].box;
-      const tolerance = Math.min(26, Math.max(4, Math.min(w, h) * transform.a * .32));
+      const minimum = event.pointerType === "touch" ? 12 : 4;
+      const tolerance = Math.min(26, Math.max(minimum, Math.min(w, h) * transform.a * .32));
       if (Math.hypot(event.clientX-target.x, event.clientY-target.y) > tolerance) return false;
       place(drag.index);
       return true;
@@ -468,6 +501,7 @@
       const button = event.target.closest("button[data-piece]");
       if (!button || button.disabled || event.button !== 0 || !event.isPrimary || trayPointer || boardPointer) return;
       const index = Number(button.dataset.piece);
+      trayGesture = event.pointerType;
       trayPointer = {button, index, id:event.pointerId, x:event.clientX, y:event.clientY,
         anchor:anchorAt(button.querySelector("svg"), pieces[index], event)};
       button.setPointerCapture(event.pointerId);
@@ -479,6 +513,7 @@
         const dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y);
         if (event.pointerType === "touch" && dx > 8 && dx > dy) { cancelDrag(); return; }
         if (Math.max(dx, dy) < (event.pointerType === "touch" ? 7 : 3)) return;
+        trayGesture = "drag";
         beginDrag(drag);
       }
       moveGhost(drag, event);
@@ -509,8 +544,7 @@
       saveTime();
       try { localStorage.removeItem(storageKey); } catch { /* optional */ }
       shapes.forEach(path => path.classList.remove("solved"));
-      view = [...world];
-      drawView();
+      fitMap();
       goToPage(0);
       updateProgress();
       mode = "restart";
@@ -521,6 +555,7 @@
     const first = pieces.findIndex((_, i) => !placed.has(i));
     goToPage(first < 0 ? 0 : Math.floor(first/pageSize));
     updateProgress();
+    showPlayArea();
     if (placed.size < pieces.length) track("municipal_puzzle_start", mode);
   }
 })();

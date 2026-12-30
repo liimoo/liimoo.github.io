@@ -36,7 +36,7 @@ h2 { margin: 1.2em 0 .45em; font-size: 1.3rem; }
 #puzzle-time, #puzzle-progress { color: var(--blue); }
 .clock { margin-inline: 4px; font-size: .9rem; }
 .board-frame { position: relative; }
-#puzzle-board { display: block; width: 100%; height: min(42vh, 435px); min-height: 150px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(#eef5ff,#f9fbff); touch-action: pan-y; }
+#puzzle-board { display: block; width: 100%; height: min(42vh, 435px); height: min(42svh, 435px); min-height: 150px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(#eef5ff,#f9fbff); touch-action: pan-y; }
 #puzzle-board.zoomed { touch-action: none; }
 #puzzle-board path { fill: var(--slot); stroke: #8498b7; stroke-width: .9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 #puzzle-board path.solved { fill: var(--piece-color); stroke: white; }
@@ -69,6 +69,24 @@ h2 { margin: 1.2em 0 .45em; font-size: 1.3rem; }
 @media (max-width: 520px) {
   .wrap { width: calc(100% - 22px); padding-block: 12px 30px; }
   #game .game-head button { padding-inline: 8px; }
+  /* Reserve two rows for the counters. Never push the board during a drag. */
+  .game-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 5px; line-height: 1.45; }
+  .game-head button { grid-row: 1 / 3; }
+  #puzzle-sound { grid-column: 2; }
+  #game-reset { grid-column: 3; }
+  .clock, #puzzle-progress { grid-column: 1; margin: 0; font-size: .86rem; white-space: nowrap; }
+  #piece-status { font-size: .82rem; line-height: 1.4; }
+  .tray-pages { gap: 3px; flex: none; }
+  #tray-page { min-width: 0; white-space: nowrap; }
+}
+@media (max-width: 350px) {
+  #game .game-head button { font-size: .8rem; padding-inline: 6px; }
+  .clock, #puzzle-progress { font-size: .8rem; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #puzzle-board { min-height: 110px; height: clamp(110px, 100svh - 199px, 42svh); }
+  #piece-tray button svg { height: 28px; }
+  #piece-tray { padding-bottom: 3px; }
 }
 .region-map { display: block; width: 100%; height: clamp(230px, 46vh, 365px); margin-block: .85em; border: 1px solid #abc8c5; border-radius: 12px; background: #e7f3f3; }
 .region-map path { fill: #d5e5d8; stroke: #526d62; stroke-width: .8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }

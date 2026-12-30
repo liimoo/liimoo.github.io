@@ -295,6 +295,7 @@
   /* ---- screenshots ---- */
   .shots{ display:flex; gap:16px; overflow-x:auto; padding:6px 4px 18px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
   .shots img, .shots video{ height:520px; width:auto; border-radius:18px; scroll-snap-align:center; flex:0 0 auto; box-shadow:0 8px 24px rgba(0,0,0,.22); }
+  video[data-clip]{ aspect-ratio:480 / 1066; }
   .shots-land img{ height:300px; }   /* 横画面スクショは高さを抑えて横長に見せる */
 
   /* ---- 公式PV (YouTube埋め込み) ---- */
@@ -453,15 +454,12 @@
   <h2>実際のプレイの様子</h2>
   <p class="lead">→ 横にスクロールできます</p>
   <div class="shots">
-    <video autoplay muted loop playsinline preload="metadata" poster="assets/japanmap/clips/lp_countdown.jpg" aria-label="カウントダウンに応援コメントが流れる様子">
-      <source src="assets/japanmap/clips/lp_countdown.mp4" type="video/mp4">
-    </video>
-    <video autoplay muted loop playsinline preload="metadata" poster="assets/japanmap/clips/lp_auto.jpg" aria-label="自動モードでピースが次々ハマる様子">
-      <source src="assets/japanmap/clips/lp_auto.mp4" type="video/mp4">
-    </video>
-    <video autoplay muted loop playsinline preload="metadata" poster="assets/japanmap/clips/lp_clear.jpg" aria-label="クリア時にお祝いコメントが流れる様子">
-      <source src="assets/japanmap/clips/lp_clear.mp4" type="video/mp4">
-    </video>
+    <video muted loop playsinline preload="none" poster="assets/japanmap/clips/lp_countdown.jpg"
+           data-clip="assets/japanmap/clips/lp_countdown.mp4" aria-label="カウントダウンに応援コメントが流れる様子"></video>
+    <video muted loop playsinline preload="none" poster="assets/japanmap/clips/lp_auto.jpg"
+           data-clip="assets/japanmap/clips/lp_auto.mp4" aria-label="自動モードでピースが次々ハマる様子"></video>
+    <video muted loop playsinline preload="none" poster="assets/japanmap/clips/lp_clear.jpg"
+           data-clip="assets/japanmap/clips/lp_clear.mp4" aria-label="クリア時にお祝いコメントが流れる様子"></video>
   </div>
 </section>
 
@@ -545,16 +543,14 @@
     <p class="lead">パズルだけじゃない。あなたの街と、全国とつながる。</p>
     <div class="duo">
       <div class="card">
-        <video autoplay muted loop playsinline preload="metadata" poster="assets/japanmap/clips/lp_fortune.jpg" aria-label="街占いのプレイ映像">
-          <source src="assets/japanmap/clips/lp_fortune.mp4" type="video/mp4">
-        </video>
+        <video muted loop playsinline preload="none" poster="assets/japanmap/clips/lp_fortune.jpg"
+           data-clip="assets/japanmap/clips/lp_fortune.mp4" aria-label="街占いのプレイ映像"></video>
         <h3>🔮 街占い</h3>
         <p>あなたの「推しの街」の今日の運勢と、全国順位を毎日占える。仕事・恋愛・金・健康・学業の5項目に、今日の日本一も発表。公式Xで毎朝の1位も公開中。</p>
       </div>
       <div class="card">
-        <video autoplay muted loop playsinline preload="metadata" poster="assets/japanmap/clips/lp_menu.jpg" aria-label="メニューでみんなの声が流れるプレイ映像">
-          <source src="assets/japanmap/clips/lp_menu.mp4" type="video/mp4">
-        </video>
+        <video muted loop playsinline preload="none" poster="assets/japanmap/clips/lp_menu.jpg"
+           data-clip="assets/japanmap/clips/lp_menu.mp4" aria-label="メニューでみんなの声が流れるプレイ映像"></video>
         <h3>💬 みんなの声<span class="new">NEW</span></h3>
         <p>全国のプレイヤーと「地域紹介・応援・お祝い」のコメントを送り合える。パズル中は応援が画面に流れ、クリアするとお祝いが届く。あなたの街の魅力をひとことで紹介しよう。</p>
       </div>
@@ -912,5 +908,34 @@
   <p>© 2026 LIMO</p>
 </footer>
 
+<script>
+(() => {
+  const clips = document.querySelectorAll('video[data-clip]');
+  const manual = matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    navigator.connection?.saveData || !('IntersectionObserver' in window);
+  function load(video) {
+    video.src = video.dataset.clip;
+    video.controls = manual;
+  }
+  if (manual) {
+    clips.forEach(load);
+    return;
+  }
+  // Delay the MP4 request itself. Muted autoplay can override preload="none".
+  const observer = new IntersectionObserver(entries => {
+    for (const {target:video, isIntersecting} of entries) {
+      if (!isIntersecting) {
+        video.pause();
+        continue;
+      }
+      if (!video.hasAttribute('src')) load(video);
+      video.play().catch(error => {
+        if (error.name !== 'AbortError') video.controls = true;
+      });
+    }
+  }, {rootMargin:'160px 0px'});
+  clips.forEach(video => observer.observe(video));
+})();
+</script>
 </body>
 </html>

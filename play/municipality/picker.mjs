@@ -43,11 +43,90 @@ function svgNode(tag, attributes, text) {
   return el;
 }
 
+// Use the SVG's own coordinates so pinch and pan also work with island insets.
+const controls = document.createElement('div');
+controls.className = 'picker-zoom';
+controls.innerHTML = `<button type="button" aria-label="選択地図を拡大">＋</button>
+  <button type="button" aria-label="選択地図を縮小">−</button>
+  <button type="button">全体</button>`;
+const [plus, minus, fit] = controls.children;
+const contacts = new Map();
+let whole, view, moved = false;
+
+function updateView(scale, centerX, centerY) {
+  const [left, top, width, height] = whole;
+  const factor = Math.max(1, Math.min(16, scale));
+  const w = width / factor, h = height / factor;
+  view = [
+    Math.max(left, Math.min(left + width - w, centerX - w/2)),
+    Math.max(top, Math.min(top + height - h, centerY - h/2)), w, h
+  ];
+  map.setAttribute('viewBox', view.join(' '));
+  map.classList.toggle('magnified', factor > 1);
+  plus.disabled = factor >= 16;
+  minus.disabled = fit.disabled = factor === 1;
+}
+function resetView() {
+  contacts.clear();
+  whole = map.getAttribute('viewBox').split(/\s+/).map(Number);
+  caption.before(controls);
+  updateView(1, 0, 0);
+}
+function zoomBy(ratio) {
+  updateView(whole[2] / view[2] * ratio, view[0] + view[2]/2, view[1] + view[3]/2);
+}
+plus.onclick = () => zoomBy(2);
+minus.onclick = () => zoomBy(.5);
+fit.onclick = () => updateView(1, 0, 0);
+if (scope.length === 5) resetView(); // Ward maps ship inline.
+
+function gesture() {
+  const [a, b = a] = contacts.values();
+  return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, distance:Math.hypot(a.x-b.x, a.y-b.y)};
+}
+map.addEventListener('pointerdown', event => {
+  if (!whole || event.button !== 0 || contacts.size >= 2) return;
+  moved = contacts.size > 0;
+  contacts.set(event.pointerId, {x:event.clientX, y:event.clientY});
+});
+map.addEventListener('pointermove', event => {
+  const last = contacts.get(event.pointerId);
+  if (!last) return;
+  const x = event.clientX, y = event.clientY;
+  if (!moved && Math.hypot(x-last.x, y-last.y) < 6) return;
+  moved = true;
+  map.setPointerCapture(event.pointerId);
+  const before = gesture();
+  contacts.set(event.pointerId, {x, y});
+  const after = gesture();
+  const ratio = before.distance > 1 ? after.distance / before.distance : 1;
+  const scale = Math.max(1, Math.min(16, whole[2] / view[2] * ratio));
+  const inverse = map.getScreenCTM().inverse();
+  const anchor = new DOMPoint(before.x, before.y).matrixTransform(inverse);
+  const rect = map.getBoundingClientRect();
+  const units = inverse.a * whole[2] / view[2] / scale;
+  updateView(scale, anchor.x - (after.x-rect.left-rect.width/2)*units,
+                    anchor.y - (after.y-rect.top-rect.height/2)*units);
+});
+function release(event) {
+  contacts.delete(event.pointerId);
+}
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+window.addEventListener('blur', () => contacts.clear());
+map.addEventListener('click', event => {
+  if (moved && event.detail) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
+
 function renderMap() {
   compact = map.clientWidth < 500;
   const layout = !national && prefectureLayout(displayed, scope, {compact});
   const items = layout?.regions ?? displayed;
   map.setAttribute('viewBox', (layout?.bounds ?? boundsOf(items)).join(' '));
+  resetView();
   map.replaceChildren();
   if (layout) drawFrames(map, layout.frames);
   for (const item of items) {
