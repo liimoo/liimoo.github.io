@@ -1,0 +1,150 @@
+/* The map puzzle of every web page: the start panel in the page and the full-screen game.
+   Names start with #game or #puzzle-screen so that they never touch the page around them. */
+#game { --blue: #2a64c0; --line: #bdcee6; --slot: #d6dae2; --slot-line: #7d8aa1;
+  position: relative; display: grid; gap: 8px; justify-items: center; color: #18365d; text-align: center; }
+#game [hidden], #puzzle-screen [hidden] { display: none !important; }
+#game button { min-height: 44px; padding: 5px 18px; color: #204a82; border: 1px solid var(--line); border-radius: 26px; background: white; cursor: pointer; font: inherit; font-size: .9rem; font-weight: 650; }
+#game button.primary { width: min(100%, 22rem); min-height: 56px; border: 0; color: white; background: #ff8b1a; box-shadow: 0 3px 0 #c86200; font-size: 1.15rem; font-weight: 800; letter-spacing: .04em; }
+#game button:disabled { opacity: .6; cursor: default; }
+#game #load-message { margin: 0; font-size: .85rem; }
+#game #load-message:empty { display: none; }
+#map-preview { display: block; width: 100%; height: min(52vh, 460px); height: min(52svh, 460px); min-height: 150px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(#eef5ff,#f9fbff); cursor: pointer; }
+#map-preview path, #map-layer path { fill: var(--slot); stroke: var(--slot-line); stroke-width: .9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#map-preview path.solved, #map-layer path.solved { fill: var(--piece-color); stroke: white; }
+#map-layer path.hint, #map-layer path.keyboard-target { fill: #ffd075; stroke: #884c00; stroke-width: 2; }
+
+/* The page stays behind the game and does not scroll. */
+html.puzzle-open, html.puzzle-open body { overflow: hidden; overscroll-behavior: none; }
+#puzzle-screen {
+  --blue: #2a64c0; --navy: #1a2e66; --line: #bdcee6; --slot: #d0d3da; --slot-line: #7d8aa1; --tray: 132px;
+  position: fixed; inset: 0; z-index: 2147483000; display: grid; overflow: hidden;
+  grid-template: auto minmax(0, 1fr) var(--tray) / minmax(0, 1fr); grid-template-areas: "head" "map" "tray";
+  color-scheme: light; color: var(--navy); background: #dfe8fb;
+  font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "M PLUS Rounded 1c", system-ui, "Yu Gothic", sans-serif;
+  font-size: 16px; line-height: 1.5; text-align: left;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+#puzzle-screen * { box-sizing: border-box; }
+#puzzle-screen button { min-width: 44px; min-height: 40px; margin: 0; padding: 4px 10px; color: #20418f; border: 1px solid transparent; border-radius: 10px; background: #387aeb2e; cursor: pointer; font: inherit; font-size: .86rem; font-weight: 700; line-height: 1.2; white-space: nowrap; touch-action: manipulation; }
+#puzzle-screen button:disabled { opacity: .38; cursor: default; }
+#puzzle-screen :focus-visible { outline: 3px solid #125d96; outline-offset: -2px; }
+#puzzle-screen button.primary { color: white; background: #ff8b1a; }
+
+.play-head { grid-area: head; position: relative; z-index: 3; display: flex; align-items: center; gap: 5px; padding: 5px 6px; background: #fffffff5; border-bottom: 1px solid #a6c7eb8c; }
+#puzzle-screen .play-head #game-close, #puzzle-screen .play-head #game-menu { border-color: #9e9e9e; background: transparent; }
+#puzzle-screen #auto-mode[aria-pressed="true"] { color: white; background: #e87b08; }
+.play-info { flex: 1; min-width: 0; margin: 0; text-align: center; line-height: 1.25; }
+.play-info strong { display: block; overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+.play-info > span { display: flex; justify-content: center; gap: .7em; font-size: .82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.time-penalty { position: absolute; top: 100%; left: 50%; z-index: 4; color: #d9473a; font-style: normal; font-weight: 800; text-shadow: 0 0 3px white, 0 0 3px white; animation: play-penalty .9s ease-out forwards; pointer-events: none; }
+
+.play-map { grid-area: map; position: relative; min-height: 0; }
+.board-frame { position: absolute; inset: 0; }
+#puzzle-board { display: block; width: 100%; height: 100%; overflow: hidden; cursor: grab; touch-action: none;
+  background: linear-gradient(#ffffff66 1px, transparent 1px) 0 0 / 100% 44px, linear-gradient(90deg, #ffffff66 1px, transparent 1px) 0 0 / 44px 100%, linear-gradient(#eef1ff, #d5e0f7); }
+#puzzle-board:active { cursor: grabbing; }
+/* Safari also frames the map after a touch. Keep that for the keyboard. */
+#puzzle-screen #puzzle-board:focus:not(:focus-visible) { outline: none; }
+#map-names { pointer-events: none; }
+#map-names text { fill: white; stroke: #1c2c4a80; stroke-width: 2px; paint-order: stroke; text-anchor: middle; font-weight: 800; }
+.board-frame { z-index: 0; }
+/* The map also covers the tray while a finger carries a piece over it. */
+#puzzle-screen.carrying .play-map { z-index: 2; }
+#puzzle-screen.carrying .board-frame { bottom: calc(-1 * var(--tray)); }
+#piece-status { position: absolute; top: 8px; left: 50%; z-index: 1; width: max-content; max-width: calc(100% - 16px); margin: 0; padding: 4px 14px; overflow: hidden; border-radius: 18px; background: #ffffffdb; box-shadow: 0 1px 5px #1b316726; font-size: .82rem; font-weight: 700; text-align: center; transform: translateX(-50%); transition: opacity .4s; pointer-events: none; }
+#piece-status.faded { opacity: 0; }
+#puzzle-screen .round { width: 46px; height: 46px; min-width: 0; padding: 0; border-color: #7f8db0; border-radius: 50%; background: #ffffffe0; font-size: 1.25rem; }
+#puzzle-screen #map-fit { font-size: .76rem; }
+#puzzle-screen #puzzle-sound { margin-inline-end: auto; font-size: 1.1rem; }
+.map-tools { position: absolute; inset: auto 0 0; display: flex; gap: 8px; padding: 6px 10px 8px; pointer-events: none; }
+.map-tools button { pointer-events: auto; }
+
+#piece-tray { grid-area: tray; position: relative; z-index: 1; display: flex; gap: 2px; overflow: auto hidden; padding: 6px 8px; border-radius: 14px 14px 0 0; background: #ebf2fc; box-shadow: 0 -3px 12px #33507f29; scrollbar-width: thin; overscroll-behavior: contain; touch-action: none; }
+#puzzle-screen #piece-tray button { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: space-between; width: 92px; height: 100%; min-height: 0; padding: 2px; color: var(--navy); background: transparent; white-space: normal; cursor: grab; contain: strict; touch-action: none; }
+#puzzle-screen #piece-tray button:hover { background: #ffffff8f; }
+#puzzle-screen #piece-tray button[aria-pressed="true"] { border-color: var(--blue); background: white; }
+#puzzle-screen #piece-tray button.held { opacity: .25; }
+#puzzle-screen.auto #piece-tray { background: #ffedd6; }
+#puzzle-screen.auto #piece-tray button { cursor: pointer; }
+#piece-tray span { display: flex; flex: 1; flex-direction: column; justify-content: center; width: 100%; min-height: 0; overflow: hidden; line-height: 1.12; text-align: center; overflow-wrap: anywhere; }
+#piece-tray small { color: #50608a; font-weight: 600; }
+#piece-tray b { font-weight: 800; }
+#piece-tray svg, .piece-flying { fill: var(--piece-color); stroke: white; stroke-width: 1; }
+#piece-tray svg { flex: none; width: 74px; height: 56px; overflow: visible; }
+#piece-tray svg path, .piece-flying path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.piece-drag-layer { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+#piece-ghost { position: absolute; display: block; overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 4px #243d5a66); }
+#piece-ghost path { stroke: white; stroke-width: 1.4px; stroke-linejoin: round; }
+.piece-flying { position: absolute; z-index: 5; overflow: visible; pointer-events: none; }
+
+.play-panel { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 12px; background: #040c1e8c; }
+.play-card { width: min(440px, 100%); max-height: 100%; padding: 18px; overflow-y: auto; overscroll-behavior: contain; border-radius: 18px; background: white; box-shadow: 0 14px 40px #08245c66; text-align: center; touch-action: pan-y; }
+.play-card p { margin: 0 0 12px; }
+.play-card em { color: #d9473a; font-style: normal; font-weight: 800; }
+.play-title { font-weight: 800; }
+.play-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+#puzzle-screen .play-buttons button { min-height: 48px; padding-inline: 20px; border-radius: 26px; font-size: .95rem; }
+.play-card fieldset { display: grid; gap: 2px; margin: 0 0 12px; padding: 4px 14px 8px; border: 1px solid var(--line); border-radius: 12px; text-align: left; }
+.play-card label { display: flex; align-items: center; gap: 10px; min-height: 42px; font-weight: 700; cursor: pointer; }
+.play-card input { width: 22px; height: 22px; accent-color: #ff8b1a; }
+.play-card details { margin-bottom: 14px; text-align: left; font-size: .88rem; }
+.play-card summary { min-height: 40px; align-content: center; font-weight: 700; cursor: pointer; }
+.play-card .credit { margin: 12px 0 0; font-size: .74rem; color: #536a87; }
+.play-card a { color: var(--blue); }
+.clear-title { font-size: 1.7rem; font-weight: 800; }
+#clear-time { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.place-burst { position: absolute; width: 0; height: 0; pointer-events: none; animation: play-life .5s linear forwards; }
+.place-burst::before { content: ""; position: absolute; inset: -34px; border: 3px solid #ffe059; border-radius: 50%; animation: play-ring .48s ease-out forwards; }
+.place-burst b { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #fff08c; animation: play-spark .48s ease-out forwards; }
+.place-burst b:nth-child(even) { background: #bfffe0; }
+.confetti { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -20px; width: 9px; height: 14px; background: var(--c); animation: play-fall 2.3s ease-in var(--t) both; }
+@keyframes play-life { to { visibility: hidden; } }
+@keyframes play-ring { from { transform: scale(.15); } to { transform: none; opacity: 0; } }
+@keyframes play-spark { from { transform: rotate(var(--a)) translateX(8px); } to { transform: rotate(var(--a)) translateX(var(--d)) scale(.25); opacity: 0; } }
+@keyframes play-fall { from { transform: scale(var(--s)); } to { transform: translate(var(--x), 105vh) rotate(700deg) scale(var(--s)); } }
+@keyframes play-penalty { from { transform: translate(-50%, 0); } to { transform: translate(-50%, 18px); opacity: 0; } }
+
+@media (max-width: 480px) {
+  .play-info > span { gap: .55em; font-size: .75rem; }
+  #puzzle-screen .play-head button { padding-inline: 8px; font-size: .82rem; }
+}
+@media (max-width: 379px) {
+  .play-info strong { display: none; }
+  .play-info > span { display: block; font-size: .8rem; }
+  .play-info > span > span { display: block; }
+  .play-head { gap: 3px; padding-inline: 4px; }
+  #puzzle-screen .play-head button { padding-inline: 6px; font-size: .8rem; }
+}
+@media (orientation: portrait) and (max-height: 560px) { #puzzle-screen { --tray: 112px; } #piece-tray svg { height: 42px; } }
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 900px) {
+  #puzzle-screen { --tray: 168px; }
+  #puzzle-screen #piece-tray button { width: 112px; }
+  #piece-tray svg { width: 92px; height: 84px; }
+}
+/* Sideways the tray stands at the left, as in the app. */
+@media (orientation: landscape) {
+  #puzzle-screen { --tray: 112px; grid-template: auto minmax(0, 1fr) / var(--tray) minmax(0, 1fr); grid-template-areas: "tray head" "tray map"; }
+  #puzzle-screen.carrying .board-frame { bottom: 0; }
+  #piece-tray { display: grid; grid-auto-rows: 104px; align-content: start; justify-items: center; overflow: hidden auto; padding: 6px 4px; border-radius: 0 14px 14px 0; box-shadow: 3px 0 12px #33507f29; }
+  #piece-tray svg { height: 48px; }
+  .map-tools { inset: 0 0 0 auto; flex-direction: column; justify-content: flex-end; }
+  #puzzle-screen #puzzle-sound { margin: 0 0 auto; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .play-head { padding-block: 2px; }
+  .play-info { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  #puzzle-screen .round { width: 42px; height: 42px; }
+  .map-tools { gap: 5px; }
+}
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 481px) {
+  #puzzle-screen { --tray: 240px; }
+  #piece-tray { grid-template-columns: 1fr 1fr; grid-auto-rows: 124px; }
+  #puzzle-screen #piece-tray button { width: 104px; }
+  #piece-tray svg { width: 86px; height: 66px; }
+  .play-head { gap: 10px; padding: 8px 14px; }
+  .play-info strong { font-size: 1.25rem; }
+  .play-info > span { font-size: 1rem; }
+  #puzzle-screen .play-head button { min-height: 44px; padding-inline: 18px; font-size: .95rem; }
+}

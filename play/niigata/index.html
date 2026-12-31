@@ -51,7 +51,7 @@
 <meta name="twitter:image" content="https://japan-map.app/assets/japanmap/ogp.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "新潟市の地図パズル（8区）", "description": "新潟市の全8区（中央・北区・南区…）をドラッグして地図を完成させる無料のブラウザパズル。インストール不要、地理学習にも。", "url": "https://japan-map.app/play/niigata/", "genre": ["パズル", "教育"], "gamePlatform": "Web browser", "applicationCategory": "GameApplication", "operatingSystem": "Any (web browser)", "inLanguage": "ja", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "publisher": {"@type": "Organization", "name": "LIMO", "url": "https://japan-map.app/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://japan-map.app/"}, {"@type": "ListItem", "position": 2, "name": "遊ぶ", "item": "https://japan-map.app/play/"}, {"@type": "ListItem", "position": 3, "name": "新潟市の地図パズル（8区）", "item": "https://japan-map.app/play/niigata/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "新潟市の地図パズルは無料で遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。インストールも会員登録も不要で、ブラウザだけで何度でも無料で遊べます。"}}, {"@type": "Question", "name": "ピースは全部でいくつありますか？", "acceptedAnswer": {"@type": "Answer", "text": "全8区です。すべて正しい位置に置くとクリアになります。"}}, {"@type": "Question", "name": "スマートフォンでも遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "遊べます。ピースを指でドラッグして地図の上に置いてください。"}}, {"@type": "Question", "name": "もっと細かい単位でも遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。ブラウザで市区町村を選ぶと、町・字などの形を組み合わせて遊べます。政令指定都市は区を選んでください。一部の町村では国勢調査の基本単位区を使います。"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "新潟市の地図パズルは無料で遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。インストールも会員登録も不要で、ブラウザだけで何度でも無料で遊べます。"}}, {"@type": "Question", "name": "ピースは全部でいくつありますか？", "acceptedAnswer": {"@type": "Answer", "text": "全8区です。すべて正しい位置に置くとクリアになります。"}}, {"@type": "Question", "name": "スマートフォンでも遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "遊べます。始めると画面いっぱいに地図が開くので、ピースを指でドラッグして置いてください。2本指で地図を拡大できます。"}}, {"@type": "Question", "name": "むずかしいときはどうすればいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "「ヒント」を押すと、選んだピースの場所が色で分かります。「自動」をONにすると、タップするだけでピースがはまります（1ピースごとに30秒がタイムに足されます）。"}}, {"@type": "Question", "name": "途中でやめても続きから遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。同じブラウザなら、次に開いたときに続きから遊べます。"}}, {"@type": "Question", "name": "もっと細かい単位でも遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。ブラウザで市区町村を選ぶと、町・字などの形を組み合わせて遊べます。政令指定都市は区を選んでください。一部の町村では国勢調査の基本単位区を使います。"}}]}</script>
 <style>
   :root{ color-scheme: light dark;
     --blue:#2a64c0; --blue-deep:#0a3478; --accent:#ff8a3d;
@@ -77,41 +77,6 @@
   .pzlist a{ flex:0 0 auto; color:var(--blue); text-decoration:none; background:var(--card);
     border:1px solid var(--line); border-radius:999px; padding:3px 11px; white-space:nowrap; }
   .pzlist .cur{ flex:0 0 auto; background:var(--blue); color:#fff; border-radius:999px; padding:3px 11px; white-space:nowrap; }
-  .hud{ display:flex; justify-content:center; gap:14px; align-items:center; margin:8px 0 4px; font-weight:700; flex-wrap:wrap; }
-  .hud .val{ color:var(--blue); font-variant-numeric:tabular-nums; }
-  .hud button{ font:inherit; font-weight:700; border:1px solid var(--line); background:var(--card);
-    color:var(--ink); border-radius:999px; padding:4px 12px; cursor:pointer; }
-  .board-wrap{ position:relative; }
-  svg#board{ width:100%; height:auto; max-height:54vh; display:block; touch-action:pan-y pinch-zoom; }
-  .slot{ fill:var(--slot); stroke:var(--line); stroke-width:7.007; }
-  #placed .piece use{ stroke:#fff; stroke-width:6.006; }
-  #placed .piece text{ fill:#fff; text-anchor:middle; dominant-baseline:middle; font-weight:800;
-    pointer-events:none; paint-order:stroke; stroke:rgba(0,0,0,.30); stroke-width:6.006px; }
-  #placed .piece .name{ font-size:32.27px; }
-  #placed .piece .ruby{ font-size:17.75px; font-weight:700; }
-  .tray-hint{ text-align:center; color:var(--muted); font-size:.82em; margin:6px 0 2px; }
-  .tray{ display:flex; gap:8px; overflow-x:auto; overflow-y:hidden; padding:6px 2px 10px;
-    -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
-  .thumb{ flex:0 0 auto; width:72px; background:var(--card); border:1px solid var(--line); border-radius:11px;
-    padding:6px 4px 4px; cursor:grab; display:flex; flex-direction:column; align-items:center; gap:2px;
-    touch-action:pan-x; -webkit-user-select:none; user-select:none; }
-  .thumb svg{ width:56px; height:46px; display:block; overflow:visible; }
-  .thumb use{ stroke:#fff; stroke-width:6.006; }
-  .thumb span{ font-size:.72em; font-weight:700; color:var(--ink); white-space:nowrap; line-height:1.05; }
-  .thumb rt{ font-size:.58em; font-weight:600; color:var(--muted); }
-  .thumb.gone{ display:none; }
-  .ghost{ position:fixed; pointer-events:none; z-index:60; filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)); }
-  .ghost use{ stroke:#fff; stroke-width:6.006; }
-  .win{ position:fixed; inset:0; z-index:80; padding:12px; background:rgba(4,12,30,.68); display:none; align-items:center; justify-content:center; }
-  .win.show{ display:flex; }
-  .win .card{ background:linear-gradient(160deg,var(--blue),var(--blue-deep)); color:#fff;
-    border-radius:18px; padding:18px; text-align:center; box-shadow:0 16px 40px rgba(8,36,92,.4); width:480px; max-width:100%; max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
-  /* ⚠ ここは見出しではなくクリア演出のUI。h2 にするとページ唯一の h2 が
-     「クリア！🎉」になり、検索側から見た構成が壊れる。 */
-  .win .wt{ margin:0 0 6px; color:#fff; font-size:1.5em; font-weight:800; } .win p{ margin:0 0 14px; color:rgba(255,255,255,.94); }
-  .win .btns{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-  .win .btns a, .win .btns button{ font:inherit; font-weight:800; border:0; cursor:pointer;
-    background:#fff; color:var(--blue-deep); padding:9px 16px; border-radius:999px; text-decoration:none; }
   .cta{ text-align:center; margin:12px 0 6px; }
   .cta .b{ display:inline-block; font-weight:800; background:var(--blue); color:#fff;
     padding:11px 22px; border-radius:999px; text-decoration:none; }
@@ -124,75 +89,22 @@
     .top a:nth-of-type(8){ margin-left:1em; }
     header.pg{ padding:2px 0; }
     header.pg h1{ font-size:clamp(1.05rem,4.6vw,1.3rem); line-height:1.35; }
-    .play-area{ display:flex; flex-direction:column; }
-    .course-info{ order:1; margin-bottom:12px; }
-    .hud{ display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:0 6px;
-          font-size:.88rem; line-height:1.5; white-space:nowrap; margin:4px 0 6px; }
-    .hud div{ grid-column:1; }
-    .hud button{ grid-row:1/3; min-width:44px; min-height:44px; padding:4px 9px; }
-    #mute{ grid-column:2; }
-    #reset{ grid-column:3; }
-    svg#board{ max-height:clamp(125px, 100svh - 286px, 56svh); }
-    .tray-hint{ font-size:.76rem; }
     .pzlist a{ padding-block:10px; }
   }
-  @media (max-height:480px) and (orientation:landscape) and (pointer:coarse){
-    .top{ padding:2px 0; }
-    svg#board{ max-height:clamp(110px, 100svh - 227px, 55svh); }
-    .tray-hint{ margin:2px 0 0; }
-    .tray{ padding:3px 2px; }
-    .thumb svg{ height:30px; }
-  }
 </style>
+<link rel="stylesheet" href="/play/municipality/game.css?v=bdbe952c">
+<script defer src="/play/municipality/sound.js?v=00b4f145"></script>
+<script defer src="/play/municipality/player.js?v=3e77c0a4"></script>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    <path id="p0" d="M308.6 365.4 L315.7 360.2 L313.7 357.0 L320.1 357.7 L324.3 355.3 L321.8 352.5 L328.8 353.0 L334.4 349.4 L332.0 346.8 L337.7 347.8 L345.7 342.5 L343.4 340.2 L345.9 342.1 L355.6 336.8 L354.2 332.1 L358.1 335.2 L361.6 331.7 L359.7 329.1 L363.2 331.5 L367.2 328.4 L365.1 326.1 L370.0 327.5 L370.6 323.1 L374.0 324.9 L373.4 321.2 L381.2 316.9 L385.2 319.1 L394.8 301.2 L386.5 317.9 L391.6 319.6 L389.7 324.3 L400.8 337.2 L404.5 355.1 L410.8 362.5 L400.5 366.0 L402.1 374.7 L407.8 379.0 L418.3 378.8 L433.0 388.5 L399.3 405.4 L361.1 410.3 L355.2 402.8 L336.7 406.9 L325.1 393.6 L316.8 368.6 L313.0 363.8 L308.7 365.5 Z"/>
-    <path id="p1" d="M621.7 355.3 L628.6 352.7 L631.4 360.9 L640.2 365.5 L646.0 373.9 L639.6 375.7 L637.6 396.6 L631.6 397.2 L623.5 388.8 L618.6 406.7 L613.5 406.1 L615.3 395.6 L607.1 407.6 L604.2 419.6 L596.0 423.9 L568.6 417.8 L559.0 418.8 L556.3 423.8 L533.4 421.4 L506.0 387.6 L496.0 366.7 L495.0 341.9 L492.4 342.1 L489.9 328.9 L469.4 301.3 L520.5 283.1 L519.0 278.8 L523.2 276.5 L519.2 278.9 L524.5 278.9 L520.2 281.0 L521.5 283.6 L529.0 281.2 L524.6 279.8 L528.1 279.6 L525.3 275.9 L530.0 281.4 L534.0 277.3 L539.6 278.6 L539.5 275.0 L540.5 277.9 L545.9 276.9 L545.2 273.1 L549.3 275.9 L554.9 273.5 L553.2 270.7 L563.8 270.7 L567.4 263.6 L580.4 257.9 L601.0 223.8 L579.9 257.0 L588.2 262.5 L597.2 280.1 L585.9 288.0 L588.6 290.2 L599.7 286.8 L603.3 300.5 L611.2 303.5 L605.3 302.9 L605.2 309.8 L595.6 317.1 L622.6 316.9 L624.7 322.1 L636.4 328.0 L624.3 333.5 L622.4 342.7 Z"/>
-    <path id="p2" d="M270.4 652.8 L265.8 654.3 L298.4 655.1 L293.8 648.6 L298.4 635.1 L308.8 624.8 L315.8 624.5 L326.7 616.3 L339.4 622.2 L339.3 636.3 L348.9 637.8 L351.0 624.2 L362.1 615.1 L368.1 604.3 L386.0 593.3 L385.7 581.9 L393.1 567.0 L388.4 552.0 L398.5 538.2 L381.2 520.7 L386.9 509.9 L390.4 488.9 L385.6 475.6 L386.0 460.7 L376.5 452.7 L360.6 454.8 L344.7 449.6 L333.7 433.3 L331.1 434.5 L334.3 446.2 L319.3 451.3 L318.4 459.2 L308.4 469.8 L315.6 483.1 L289.5 487.5 L281.4 495.0 L286.0 501.5 L281.7 501.8 L286.0 506.2 L280.8 508.7 L284.7 510.7 L282.4 517.9 L289.9 524.5 L280.4 524.4 L295.4 534.1 L301.1 555.1 L297.5 559.3 L290.7 554.9 L290.8 560.2 L278.4 567.0 L271.8 557.2 L273.5 584.3 L280.6 585.4 L280.3 591.2 L289.3 591.0 L296.1 584.9 L289.1 603.2 L289.6 629.4 L279.9 638.3 L281.7 650.1 L272.3 652.6 Z"/>
-    <path id="p3" d="M402.1 365.5 L410.9 363.8 L404.5 355.1 L400.8 337.2 L389.7 324.3 L391.6 319.6 L396.0 320.0 L395.3 314.0 L398.8 317.6 L398.7 314.5 L402.8 314.2 L396.0 308.7 L408.4 310.2 L425.4 306.0 L427.3 301.6 L475.1 297.0 L469.4 301.3 L489.9 328.9 L492.4 342.1 L495.0 341.9 L494.8 358.3 L468.1 365.5 L444.7 385.1 L433.0 388.5 L417.8 378.6 L403.2 376.2 L401.4 365.8 Z"/>
-    <path id="p4" d="M524.0 460.4 L508.5 456.8 L500.6 443.7 L503.6 439.3 L503.2 445.9 L508.2 444.6 L510.3 437.5 L533.8 419.7 L506.0 387.6 L494.8 358.3 L468.1 365.5 L444.7 385.1 L426.7 389.9 L399.3 405.4 L361.1 410.3 L355.2 402.8 L336.7 406.9 L339.1 417.2 L333.7 433.3 L340.8 446.8 L357.3 454.2 L376.5 452.7 L392.0 462.8 L411.2 452.7 L427.1 458.0 L440.7 450.4 L454.5 450.2 L459.8 459.7 L470.6 456.2 L476.9 462.8 L483.7 460.2 L488.0 467.3 L503.0 473.9 L516.2 467.3 L514.7 473.2 L521.9 476.2 L528.1 476.0 L532.3 471.2 L532.6 465.8 L528.2 462.0 Z"/>
-    <path id="p5" d="M388.8 599.4 L390.0 595.6 L390.4 603.5 L394.0 597.1 L390.7 591.8 L394.7 590.6 L403.8 594.3 L411.9 588.7 L411.1 595.2 L418.9 593.8 L418.5 589.8 L425.6 588.5 L423.2 582.5 L426.5 588.6 L428.1 582.7 L434.2 586.8 L431.9 591.9 L445.4 596.6 L448.9 593.4 L445.9 590.6 L448.7 585.9 L461.7 587.9 L474.0 582.1 L473.4 576.3 L481.1 575.0 L477.1 568.4 L485.9 561.8 L493.4 562.7 L495.9 548.3 L505.1 543.9 L506.0 549.8 L502.3 550.0 L508.6 552.4 L507.7 545.8 L524.2 541.1 L521.9 534.9 L536.4 531.2 L537.5 534.8 L547.1 534.7 L548.9 532.7 L543.4 527.8 L529.3 525.6 L528.6 513.9 L536.3 502.9 L534.8 497.2 L505.7 493.5 L499.7 486.9 L501.5 479.6 L514.7 473.2 L517.1 467.9 L509.9 468.0 L503.0 473.9 L488.0 467.3 L483.7 460.2 L476.9 462.8 L471.0 456.2 L459.8 459.7 L456.0 451.1 L450.0 449.7 L439.7 450.7 L427.9 457.9 L412.5 452.5 L398.4 461.4 L386.2 461.2 L385.6 475.6 L390.4 488.9 L386.9 509.9 L381.2 520.7 L383.4 526.2 L398.5 537.6 L388.4 552.0 L393.1 567.0 L385.5 582.7 L388.4 599.3 Z"/>
-    <path id="p6" d="M310.2 483.9 L289.5 487.5 L276.3 498.0 L263.6 469.7 L264.2 463.4 L260.3 463.3 L257.7 470.9 L250.3 472.5 L256.9 475.3 L254.4 477.1 L240.2 476.5 L213.5 490.2 L193.9 487.8 L197.6 498.5 L192.1 498.2 L189.6 488.3 L180.2 492.7 L180.4 496.7 L160.6 491.8 L131.1 493.8 L145.6 486.3 L130.7 493.9 L125.2 492.9 L137.8 467.3 L129.7 462.3 L138.5 455.6 L203.2 420.0 L209.0 411.7 L208.3 415.1 L213.0 413.4 L209.5 411.1 L213.1 413.4 L228.1 407.1 L313.0 363.8 L339.1 417.2 L331.1 433.5 L334.8 445.4 L319.3 451.3 L318.4 459.2 L308.4 469.8 L315.9 481.9 L311.0 483.9 Z"/>
-    <path id="p7" d="M270.9 570.1 L273.8 570.7 L272.1 582.5 L280.6 585.4 L280.3 591.2 L289.3 591.0 L296.1 584.9 L289.1 603.2 L289.9 628.4 L279.9 638.3 L282.2 649.1 L278.4 652.3 L273.4 649.5 L273.5 642.9 L256.5 641.3 L264.4 634.0 L261.9 618.8 L264.3 618.5 L239.5 628.6 L240.2 607.9 L217.6 601.2 L222.4 591.1 L219.2 588.7 L213.4 592.5 L199.8 591.1 L193.3 607.2 L164.4 615.3 L160.9 612.2 L148.5 614.1 L136.7 621.0 L113.2 615.9 L110.3 610.9 L109.1 613.3 L74.8 606.1 L64.6 620.8 L50.4 616.5 L42.5 622.7 L35.7 620.3 L37.8 616.4 L34.5 606.4 L48.5 583.3 L46.1 580.8 L49.2 578.1 L44.3 573.5 L49.2 578.1 L49.1 573.8 L45.7 574.7 L53.5 568.1 L54.6 557.3 L70.7 533.7 L73.6 519.0 L97.1 493.4 L94.2 489.6 L96.4 492.8 L98.1 490.3 L93.1 489.0 L102.7 486.9 L129.7 462.3 L137.8 467.3 L125.9 493.8 L145.6 486.3 L131.1 493.8 L160.6 491.8 L180.4 496.7 L180.2 492.7 L189.6 488.3 L192.1 498.2 L197.6 498.5 L193.9 487.8 L213.5 490.2 L240.2 476.5 L254.4 477.1 L256.9 475.3 L250.3 472.5 L256.4 471.8 L260.3 463.3 L264.2 463.4 L263.6 469.7 L276.3 498.0 L281.4 495.0 L285.8 500.1 L281.7 501.8 L285.4 507.7 L280.8 508.7 L284.7 510.7 L284.1 522.5 L289.9 524.5 L280.4 524.4 L295.4 534.1 L301.1 555.1 L297.5 559.3 L290.7 554.9 L290.8 560.2 L278.4 567.0 L272.3 556.8 L270.8 566.6 Z"/>
-  </defs></svg>
   <div class="wrap">
     <div class="top"><a href="/">🗾 トップ</a>・<a href="/play/">遊ぶ</a>・<a href="/quiz/">ご当地クイズ</a>・<a href="/event/">対抗戦</a>・<a href="/players/">ランキング</a>・<a href="/videos/">プレイ動画</a>・<a href="/news/">お知らせ</a><br class="nb"><a href="/pref/">都道府県</a>・<a href="/city/">主要都市</a>・<a href="/guide/">観光ガイド</a>・<a href="/ranking/">豆知識</a></div>
     <header class="pg">
       <h1>新潟市の地図パズル（8区）</h1>
     </header>
-    <div class="play-area">
-    <div class="course-info">
-      <p class="intro">「新潟市の地図パズル」は、新潟市の全8区をドラッグで正しい位置に並べる無料のブラウザゲームです。中央・北区・南区…など、遊びながら区の位置と名前が身につきます。</p>
-    <p style="text-align:center;margin:8px 0;font-size:.9em"><a href="/quiz/" style="color:var(--blue);font-weight:700">地元の名物・歴史も知りたい？ ご当地クイズで遊ぶ →</a></p>
-    <nav class="pzlist" aria-label="ほかのパズル"><span class="lbl">一覧：</span><a href="/play/list/">市区町村パズル一覧</a><a href="/play/municipality/15100/">新潟市の町・字等</a><span class="navbr"></span><span class="lbl">全国・東京23区・政令市：</span><a href="/play/">東京23区</a><a href="/play/japan/">全国47都道府県</a><a href="/play/osaka/">大阪</a><a href="/play/yokohama/">横浜</a><a href="/play/nagoya/">名古屋</a><a href="/play/sapporo/">札幌</a><a href="/play/kobe/">神戸</a><a href="/play/kyoto/">京都</a><a href="/play/fukuoka/">福岡</a><a href="/play/kawasaki/">川崎</a><a href="/play/saitama/">さいたま</a><a href="/play/hiroshima/">広島</a><a href="/play/sendai/">仙台</a><a href="/play/chiba/">千葉</a><a href="/play/kitakyushu/">北九州</a><b class="cur">新潟</b><a href="/play/sakai/">堺</a><a href="/play/okayama/">岡山</a><a href="/play/kumamoto/">熊本</a><a href="/play/shizuoka/">静岡</a><a href="/play/hamamatsu/">浜松</a><a href="/play/sagamihara/">相模原</a><span class="navbr"></span><span class="lbl">都道府県の市区町村：</span><a href="/play/pref-hokkaido/">北海道</a><a href="/play/pref-aomori/">青森県</a><a href="/play/pref-iwate/">岩手県</a><a href="/play/pref-miyagi/">宮城県</a><a href="/play/pref-akita/">秋田県</a><a href="/play/pref-yamagata/">山形県</a><a href="/play/pref-fukushima/">福島県</a><a href="/play/pref-ibaraki/">茨城県</a><a href="/play/pref-tochigi/">栃木県</a><a href="/play/pref-gunma/">群馬県</a><a href="/play/pref-saitama/">埼玉県</a><a href="/play/pref-chiba/">千葉県</a><a href="/play/pref-tokyo/">東京都</a><a href="/play/pref-kanagawa/">神奈川県</a><a href="/play/pref-niigata/">新潟県</a><a href="/play/pref-toyama/">富山県</a><a href="/play/pref-ishikawa/">石川県</a><a href="/play/pref-fukui/">福井県</a><a href="/play/pref-yamanashi/">山梨県</a><a href="/play/pref-nagano/">長野県</a><a href="/play/pref-gifu/">岐阜県</a><a href="/play/pref-shizuoka/">静岡県</a><a href="/play/pref-aichi/">愛知県</a><a href="/play/pref-mie/">三重県</a><a href="/play/pref-shiga/">滋賀県</a><a href="/play/pref-kyoto/">京都府</a><a href="/play/pref-osaka/">大阪府</a><a href="/play/pref-hyogo/">兵庫県</a><a href="/play/pref-nara/">奈良県</a><a href="/play/pref-wakayama/">和歌山県</a><a href="/play/pref-tottori/">鳥取県</a><a href="/play/pref-shimane/">島根県</a><a href="/play/pref-okayama/">岡山県</a><a href="/play/pref-hiroshima/">広島県</a><a href="/play/pref-yamaguchi/">山口県</a><a href="/play/pref-tokushima/">徳島県</a><a href="/play/pref-kagawa/">香川県</a><a href="/play/pref-ehime/">愛媛県</a><a href="/play/pref-kochi/">高知県</a><a href="/play/pref-fukuoka/">福岡県</a><a href="/play/pref-saga/">佐賀県</a><a href="/play/pref-nagasaki/">長崎県</a><a href="/play/pref-kumamoto/">熊本県</a><a href="/play/pref-oita/">大分県</a><a href="/play/pref-miyazaki/">宮崎県</a><a href="/play/pref-kagoshima/">鹿児島県</a><a href="/play/pref-okinawa/">沖縄県</a></nav>
-    </div>
-    <div class="hud">
-      <div>そろった：<span class="val" id="prog">0 / 8</span></div>
-      <div>タイム：<span class="val" id="time">0.0</span>秒</div>
-      <button id="mute" aria-label="音のオン/オフ">🔊</button>
-      <button id="reset">やりなおす</button>
-    </div>
-    <div class="board-wrap">
-      <svg id="board" viewBox="-6.0 183.8 692.0 512.4" role="img" aria-label="新潟市のパズル盤">
-        <g id="slots">
-      <use href="#p0" class="slot"/>
-      <use href="#p1" class="slot"/>
-      <use href="#p2" class="slot"/>
-      <use href="#p3" class="slot"/>
-      <use href="#p4" class="slot"/>
-      <use href="#p5" class="slot"/>
-      <use href="#p6" class="slot"/>
-      <use href="#p7" class="slot"/>
-        </g>
-        <g id="placed"></g>
-      </svg>
-      <div class="win" id="win" role="region" aria-label="パズルのクリア結果">
-        <div class="card">
-          <p class="wt">クリア！🎉</p>
-          <p id="wintime"></p>
-          <div class="btns"><button id="again">もう一度</button></div>
-          <aside class="jm-app-promo jm-app-promo--compact" data-promo-placement="puzzle_result" aria-label="日本地図 都市パズルのストア案内">
+    <div id="game" data-event="prefecture_puzzle" data-course="S15100" data-name="新潟市"></div>
+    <script type="application/json" id="course-data">{"pieces":[{"name":"中央区","reading":"ちゅうおうく","d":"M308.59,365.37 312.63,361.95 315.75,360.2 313.75,357.01 315.62,356.21 313.92,357.25 315.46,359.11 320.13,357.69 324.35,355.33 321.77,352.47 324.02,351.26 322.47,352.44 324.58,354.52 328.75,352.97 334.4,349.42 334.01,346.9 332.04,346.76 335.14,344.97 333.66,346.17 337.65,347.81 345.68,342.52 343.37,340.24 345.91,342.1 355.62,336.77 357.16,334.94 355.97,334.1 354.22,332.07 358.15,335.23 361.64,331.68 359.66,329.1 363.18,331.48 367.16,328.38 365.14,326.07 367.23,328.37 370.03,327.48 372.54,325.37 370.56,323.13 374.03,324.92 375.35,323.46 373.37,321.18 381.21,316.89 385.22,319.11 390.58,313.79 391.42,309.02 392.18,306.46 393.43,303.69 394.81,301.19 390.77,313.69 386.47,317.92 391.65,319.56 389.7,324.29 397.97,336.76 400.81,337.21 405.21,350.18 404.46,355.13 410.77,362.5 409.87,364.24 400.5,366.04 402.53,370.33 402.08,374.74 407.77,378.99 418.28,378.82 420.01,380.98 430.69,384.68 433,388.53 426.1,390.17 418.06,394.94 418.72,396.39 410.95,399.77 398.36,403.49 399.3,405.39 398.07,403.54 396.58,405.05 361.14,410.29 357.68,409.22 355.15,402.79 336.73,406.94 325.09,393.63 322.7,379.37 320.31,374.98 317.87,374.71 319.56,373.42 317.06,373.2 318.58,372.05 316.82,368.59 312.99,363.8Z","box":[308.59,301.19,124.41,109.1],"label":"中央","kana":"ちゅうおう"},{"name":"北区","reading":"きたく","d":"M621.7,355.3 628.6,352.7 631.8,357.5 631.4,360.9 634.8,361.8 637.7,366 640.2,365.5 642.1,371.3 644.3,371 644,373.3 646,373.9 639.6,375.7 638.7,378.2 640.9,378.7 641.2,380.9 637.2,386.7 637.6,396.6 631.6,397.2 627.3,392.1 628.6,391.3 623.5,388.8 619.5,398.5 618.6,406.7 613.5,406.1 615.3,395.6 607.1,407.6 608.5,408.4 605.3,412.2 606.9,414.1 604.2,419.6 596,423.9 595.3,422 576.7,420.7 573.6,418.2 568.6,417.8 565.5,419.7 559,418.8 556.3,423.8 552.8,422.1 550.3,424.2 533.4,421.4 533.8,419.7 530.8,419.7 528.9,413 506,387.6 496,366.7 493.8,349.2 495,341.9 492.4,342.1 489.4,334 489.9,328.9 477.7,314.4 480,314.1 476.7,308.1 469.4,301.3 475.1,297 520.5,283.1 519,278.8 523.2,276.5 519.2,278.9 520.2,280.9 524.5,278.9 520.2,281 521.5,283.6 524.3,283 523.5,281.3 529,281.2 528.2,279.7 524.6,279.8 528.1,279.6 525.3,275.9 530,281.4 534.8,279.6 534,277.3 535.3,279.6 539.6,278.6 538.6,275.3 539.5,275 540.5,277.9 545.9,276.9 547,275.9 545.2,273.1 547.2,275.9 549.3,275.9 554.9,273.5 553.2,270.7 556.1,273.1 563.8,270.7 566.7,268 567.4,263.6 580.4,257.9 579.7,256.9 601,223.8 579.9,257 583.6,262.2 588.2,262.5 597.2,280.1 585.9,288 588.6,290.2 596.5,285.7 599.7,286.8 601.7,292.9 603.4,293.1 600.8,295.3 603.3,300.5 605,302.6 608,302.5 611.2,303.5 605.3,302.9 606.5,305.1 603.9,308.1 605.2,309.8 595.6,317.1 601.2,314.7 605.3,317.1 610.7,315.8 613,318.4 615,316.5 616,318.5 622.6,316.9 624.7,322.1 627.8,321.8 636.4,328 632.8,331 624.3,333.5Z","box":[469.4,223.8,176.6,200.4],"label":"北区","kana":"きたく"},{"name":"南区","reading":"みなみく","d":"M278.7,652.2 265.8,654.3 273.2,655.9 298.4,655.1 294.1,651.7 293.8,648.6 298.4,635.1 308.8,624.8 315.8,624.5 326.7,616.3 329.1,616 339.4,622.2 340.6,625.1 338.7,626.4 339.5,628.5 337,629.1 340.6,633.2 339.3,636.3 348.9,637.8 348.9,628.2 351,624.2 362.1,615.1 368.1,604.3 382,597.4 386,593.3 385.7,581.9 393.1,567 388.4,552 397.2,542.2 398.5,538.2 395.2,532.5 383.4,526.2 381.2,520.7 382.2,516.1 386.9,509.9 390.4,488.9 385.6,475.6 386,460.7 382.8,455.9 376.5,452.7 368.8,452.3 360.6,454.8 344.7,449.6 339.9,445.8 336.8,436.1 333.7,433.3 331.1,434.5 334.3,446.2 325,447.3 319.3,451.3 318.4,459.2 308.4,469.8 309.3,473.8 314.2,477.5 315.6,483.1 289.5,487.5 287.4,491.4 281.4,495 286,501.5 284.3,502.4 282.3,500.2 281.7,501.8 281.7,504.3 285.9,504.8 286,506.2 280.8,508.7 284.7,510.7 282.4,517.9 284.7,520.7 284.1,522.5 288,522.2 287.4,523.9 289.9,524.5 287.4,526.8 280.4,524.4 295.4,534.1 294.9,537.8 297.4,538.4 299.6,543.3 301.1,555.1 297.5,559.3 290.7,554.9 290.8,560.2 287,561.7 285.8,564.6 278.4,567 274.4,562.4 273.3,557.9 271.8,557.2 270.9,570.1 273.8,570.7 271.5,577.7 273.5,584.3 280.6,585.4 280.3,591.2 282.5,591.3 282.5,589.2 289.3,591 289.8,588.8 292.1,589.4 296.1,584.9 291.1,592 289.1,603.2 288.5,611.9 291,614.1 289,618.6 289.6,629.4 281.8,635.7 279.4,639.9 282.1,649.5Z","box":[265.8,433.3,132.7,222.6],"label":"南区","kana":"みなみく"},{"name":"東区","reading":"ひがしく","d":"M400.5,366 410.9,363.8 404.5,355.1 405.2,350.2 399.9,338 400.8,337.2 398,336.8 389.7,324.3 391.6,319.6 396,320 394.6,318.7 395.3,314 398.8,317.6 398.7,314.5 402.8,314.2 402.2,312.2 398.5,311.9 398.1,309.9 395.8,310.7 396,308.7 400.8,310.4 408.4,310.2 413.3,307.8 425.4,306 424.9,302.4 427.3,301.6 441.4,302.2 464,297 465.1,299.5 475.1,297 469.4,301.3 476.7,308.1 480,314.1 477.7,314.4 489.9,328.9 489.4,334 492.4,342.1 495,341.9 495.4,346.2 493.8,349.2 494.8,358.3 470.6,364.9 471.8,365.4 470,366.4 468.1,365.5 469.4,367.1 456.2,377.3 449,380.5 449.8,381.5 445.2,382.5 444.7,385.1 443.7,384.2 433,388.5 430.7,384.7 420,381 417.8,378.6 408.1,379 403.2,376.2Z","box":[389.7,297.0,105.7,91.5],"label":"東区","kana":"ひがしく"},{"name":"江南区","reading":"こうなんく","d":"M530.2,463.3 508.5,456.8 501.3,449.2 500.6,443.7 503.6,439.3 505.4,440.6 503,443.1 503.2,445.9 508.2,444.6 510.3,437.5 517.3,434.4 533.8,419.7 530.8,419.7 528.9,413 506,387.6 503,378.9 497.5,370.9 494.8,358.3 470.6,364.9 471.8,365.4 470,366.4 468.1,365.5 469.4,367.1 456.2,377.3 449,380.5 449.8,381.5 445.2,382.5 444.7,385.1 426.7,389.9 418.1,394.9 418.4,396.5 398.4,403.5 399.3,405.4 398.1,403.5 396.6,405.1 361.1,410.3 357.7,409.2 355.2,402.8 336.7,406.9 339.1,417.2 333.7,433.3 336.8,436.1 340.8,446.8 357.3,454.2 376.5,452.7 382.8,455.9 386.2,461.5 392,462.8 399.1,461.1 411.2,452.7 427.1,458 440.7,450.4 454.5,450.2 459.8,459.7 463.4,460.3 471.3,456.3 476.4,462.5 484.2,460.4 488,467.3 497.2,469.4 503,473.9 507.7,472.1 509.9,468 516.2,467.3 517.6,469.1 514.7,473.2 516,474.8 527.1,476.2 530.8,473.9 533,466.8Z","box":[333.7,358.3,200.1,117.9],"label":"江南","kana":"こうなん"},{"name":"秋葉区","reading":"あきはく","d":"M388.8,599.4 390,595.6 390.4,603.5 394,597.1 390.7,596.2 394,595.4 390.7,591.8 394.7,590.6 403.8,594.3 406,591.5 409,592.8 411.9,588.7 411.1,595.2 418.9,593.8 417,592.6 418.8,592.6 417.4,590.8 418.5,589.8 421.7,588.6 424,590.2 425.6,588.5 423.2,582.5 426.1,584 426.5,588.6 428.6,585.8 427,583.6 428.1,582.7 434.2,586.8 431.9,591.9 438.3,592.2 440.3,595.4 445.4,596.6 448.9,593.4 448.7,591.3 445.9,590.6 448.7,585.9 452.1,587.3 459,585.9 461.7,587.9 474,582.1 472,578.6 473.4,576.3 481.1,575 477.4,572.7 477.1,568.4 485.9,561.8 493.4,562.7 492.2,560.2 494.7,558.7 492.6,553.2 495.9,548.3 505.1,543.9 507.2,545.5 506,549.8 502.3,550 508.6,552.4 509,549.5 506.8,550 509.6,546.8 507.7,545.8 514.8,545.6 513.7,542.4 516.7,541.4 517.6,542.9 524.2,541.1 521.9,534.9 536.4,531.2 537.5,534.8 547.1,534.7 548.9,532.7 543.4,527.8 531.9,528.3 529.3,525.6 528.6,513.9 530.8,508.5 536.3,502.9 534.8,497.2 515.5,493.3 505.7,493.5 499.7,486.9 499,483.6 501.5,479.6 514.7,473.2 517.5,470 517.1,467.9 509.9,468 507.7,472.1 503,473.9 497.2,469.4 488,467.3 483.7,460.2 476.9,462.8 471,456.2 463.4,460.3 459.8,459.7 456,451.1 450,449.7 439.7,450.7 427.9,457.9 421.3,457 412.5,452.5 408.1,453.8 398.4,461.4 390.8,462.8 386.2,461.2 385.6,475.6 390.4,488.9 386.9,509.9 382.2,516.1 381.2,520.7 383.4,526.2 395.2,532.5 398.5,537.6 397.2,542.2 388.4,552 393.1,567 385.5,582.7 385.8,593.7Z","box":[381.2,449.7,167.7,153.8],"label":"秋葉","kana":"あきは"},{"name":"西区","reading":"にしく","d":"M314.2,484.2 289.5,487.5 287.4,491.4 276.3,498 274.1,490.3 263.6,469.7 264.2,463.4 260.3,463.3 257.7,470.9 250.3,472.5 256.9,475.3 254.4,477.1 250.4,477.5 249,475.4 240.2,476.5 239.7,478.6 229.1,481.2 213.5,490.2 193.9,487.8 193.3,491.9 199,498.1 197.6,498.5 196.6,497.2 192.1,498.2 189.5,494 189.6,488.3 187,491.6 180.2,492.7 180.4,496.7 173,494.4 169,495.9 160.6,491.8 147.4,494.3 143.2,493.8 142.6,490.8 134.7,495 131.1,493.8 145.6,486.3 138.7,488.1 130.7,493.9 125.2,492.9 130.3,482.1 130.9,476.9 137.8,467.3 129.7,462.3 138.5,455.6 171,435.4 203.2,420 202.8,418.4 206.5,416.7 206.6,414.2 208.1,415.2 207.4,413 209,411.7 208.3,415.1 213,413.4 209.5,411.1 213.1,413.4 228.1,407.1 232.5,403.1 250.8,396.5 313,363.8 318.6,372.1 317.1,373.2 319.6,373.4 317.9,374.7 320.3,375 322.4,378.4 325.1,393.6 336.3,406.1 339.1,417.2 333.7,433.3 331.1,433.5 334.8,445.4 332,447.2 324.1,447.6 318.8,452 318.4,459.2 308.4,469.8 308.8,473.1 313.9,477 315.9,481.9Z","box":[125.2,363.8,213.9,134.7],"label":"西区","kana":"にしく"},{"name":"西蒲区","reading":"にしかんく","d":"M270.85,570.15 273.83,570.66 271.64,575.63 272.13,582.47 274.05,584.65 280.6,585.36 280.34,591.24 282.5,591.28 282.52,589.17 289.3,591 289.78,588.82 292.09,589.45 296.08,584.88 291.05,592.04 289.08,603.18 288.51,611.89 291.02,614.06 288.96,618.56 289.89,628.45 279.91,638.32 282.17,649.09 278.39,652.25 275.02,652.46 273.36,649.52 272.15,647.11 273.46,642.88 261.56,643 256.46,641.3 261.64,633.77 264.45,634.02 264.51,622.72 261.85,618.81 264.32,618.5 261.38,617.97 259.24,621.98 251.53,623.42 251.61,625.5 242.93,626.14 243.21,628.26 239.46,628.57 240.17,607.94 237.31,608.52 233.71,605.57 233.99,603.81 217.61,601.19 222.45,591.06 219.18,588.75 214.58,589.08 213.37,592.52 199.79,591.06 195.98,605.98 193.25,607.17 178.74,611.84 171.3,611.53 164.41,615.26 160.91,612.23 148.47,614.08 140.08,617.22 136.72,620.95 113.21,615.86 111.83,614.82 113.35,611.89 110.32,610.9 109.09,613.28 107.41,610.87 95.86,611.21 74.84,606.14 70.61,609.3 69.77,614.18 64.65,620.85 50.39,616.52 42.53,622.68 35.65,620.31 37.79,616.43 36.62,612.28 34.04,611.19 34.53,606.44 39.77,600.26 38,597.08 42,595.14 48.53,583.31 46.09,580.78 49.24,578.13 46.75,577.9 44.29,574.39 44.33,573.46 46.81,577.83 49.24,578.06 48.73,575.82 47.05,576.5 49.1,573.81 45.69,574.68 47.63,573.61 49.43,573.82 53.54,568.08 56.55,557.77 54.63,557.3 57.77,556.76 68.58,534.75 70.69,533.66 69.8,531.59 74.54,521.42 73.59,519 77,516.93 79.06,509.82 82.31,508.87 97.13,493.37 94.49,491.73 94.19,489.6 96.4,492.82 97.52,492.04 95.55,490.87 98.06,490.32 93.13,488.97 98.1,490.24 102.66,486.92 129.71,462.28 137.81,467.26 130.86,476.87 125.88,493.78 130.66,493.91 138.74,488.14 145.62,486.28 131.05,493.84 134.68,494.98 142.62,490.78 143.16,493.78 147.41,494.31 160.59,491.79 168.96,495.91 172.99,494.41 180.39,496.75 180.17,492.65 187.03,491.61 189.64,488.29 189.48,493.98 192.11,498.16 196.59,497.19 197.64,498.46 198.98,498.12 193.28,491.9 193.88,487.81 213.54,490.25 229.05,481.23 239.68,478.59 240.25,476.53 248.97,475.38 250.4,477.5 254.37,477.13 256.92,475.27 250.33,472.47 256.4,471.84 260.32,463.32 264.19,463.37 263.55,469.66 274.13,490.34 276.25,498.04 281.37,494.97 285.79,500.09 284.29,502.39 282.31,500.16 281.72,501.77 281.73,504.32 285.9,504.85 285.4,507.68 280.85,508.73 284.74,510.75 282.14,516.25 284.05,522.49 288.01,522.22 287.37,523.91 289.92,524.52 287.38,526.76 280.43,524.44 295.44,534.13 294.93,537.81 297.42,538.43 299.64,543.27 301.07,555.12 297.45,559.29 290.74,554.91 290.83,560.22 287,561.72 285.83,564.57 278.37,566.97 272.34,556.78Z","box":[34.04,462.28,267.03,190.18],"label":"西蒲","kana":"にしかん"}],"box":[34.04,223.8,611.96,432.1]}</script>
+    <template id="clear-promo"><aside class="jm-app-promo jm-app-promo--compact" data-promo-placement="puzzle_result" aria-label="日本地図 都市パズルのストア案内">
 <picture class="jm-app-promo-brand"><source srcset="/assets/japanmap/logo.webp" type="image/webp">
 <img class="jm-app-promo-logo" src="/assets/japanmap/logo.png" alt="日本地図 都市パズル" width="1280" height="560" loading="lazy" decoding="async"></picture>
 <p class="jm-app-promo-title">アプリで地元を応援しよう</p><p class="jm-app-promo-description">パズルやご当地クイズで都道府県対抗戦に参加できます。</p>
@@ -203,21 +115,12 @@
 <img src="/assets/japanmap/googleplay_badge_hero.png" alt="Google Playで手に入れよう" width="162" height="48" loading="lazy" decoding="async"></a>
 <a class="jm-app-promo-badge jm-app-promo-steam" href="https://store.steampowered.com/app/4966740/" aria-label="Steamで見る（PC版）">
 <img src="/assets/japanmap/steam_logo.svg" alt="Steam" width="100" height="30" loading="lazy" decoding="async"></a>
-</div></aside>
-        </div>
-      </div>
-    </div>
-    <p class="tray-hint">↓ トレイは横スクロール。ピースを地図の上へドラッグ</p>
-    <div class="tray" id="tray">
-    <button class="thumb" data-pid="p0" data-color="#4dabf7" data-label="中央" data-reading="ちゅうおう" data-cx="370.8" data-cy="355.7" data-vb="308.6 301.2 124.4 109.1"><svg viewBox="308.6 301.2 124.4 109.1"><use href="#p0" fill="#4dabf7"/></svg><span><ruby>中央<rt>ちゅうおう</rt></ruby></span></button>
-    <button class="thumb" data-pid="p1" data-color="#ff6b6b" data-label="北区" data-reading="きたく" data-cx="557.7" data-cy="324.0" data-vb="469.4 223.8 176.6 200.4"><svg viewBox="469.4 223.8 176.6 200.4"><use href="#p1" fill="#ff6b6b"/></svg><span><ruby>北区<rt>きたく</rt></ruby></span></button>
-    <button class="thumb" data-pid="p2" data-color="#20c997" data-label="南区" data-reading="みなみく" data-cx="332.1" data-cy="544.7" data-vb="265.7 433.3 132.8 222.8"><svg viewBox="265.7 433.3 132.8 222.8"><use href="#p2" fill="#20c997"/></svg><span><ruby>南区<rt>みなみく</rt></ruby></span></button>
-    <button class="thumb" data-pid="p3" data-color="#f6a821" data-label="東区" data-reading="ひがしく" data-cx="442.5" data-cy="342.8" data-vb="389.7 297.0 105.7 91.5"><svg viewBox="389.7 297.0 105.7 91.5"><use href="#p3" fill="#f6a821"/></svg><span><ruby>東区<rt>ひがしく</rt></ruby></span></button>
-    <button class="thumb" data-pid="p4" data-color="#845ef7" data-label="江南" data-reading="こうなん" data-cx="433.7" data-cy="417.3" data-vb="333.7 358.3 200.0 118.0"><svg viewBox="333.7 358.3 200.0 118.0"><use href="#p4" fill="#845ef7"/></svg><span><ruby>江南<rt>こうなん</rt></ruby></span></button>
-    <button class="thumb" data-pid="p5" data-color="#ff922b" data-label="秋葉" data-reading="あきは" data-cx="465.1" data-cy="526.6" data-vb="381.2 449.7 167.8 153.8"><svg viewBox="381.2 449.7 167.8 153.8"><use href="#p5" fill="#ff922b"/></svg><span><ruby>秋葉<rt>あきは</rt></ruby></span></button>
-    <button class="thumb" data-pid="p6" data-color="#f06595" data-label="西区" data-reading="にしく" data-cx="232.2" data-cy="431.1" data-vb="125.2 363.8 213.9 134.7"><svg viewBox="125.2 363.8 213.9 134.7"><use href="#p6" fill="#f06595"/></svg><span><ruby>西区<rt>にしく</rt></ruby></span></button>
-    <button class="thumb" data-pid="p7" data-color="#38d9a9" data-label="西蒲" data-reading="にしかん" data-cx="167.6" data-cy="557.4" data-vb="34.0 462.3 267.0 190.2"><svg viewBox="34.0 462.3 267.0 190.2"><use href="#p7" fill="#38d9a9"/></svg><span><ruby>西蒲<rt>にしかん</rt></ruby></span></button>
-    </div>
+</div></aside></template>
+    <noscript><p style="text-align:center">遊ぶにはJavaScriptを有効にしてください。</p></noscript>
+    <div class="course-info">
+      <p class="intro">「新潟市の地図パズル」は、新潟市の全8区をドラッグで正しい位置に並べる無料のブラウザゲームです。中央・北区・南区…など、遊びながら区の位置と名前が身につきます。</p>
+    <p style="text-align:center;margin:8px 0;font-size:.9em"><a href="/quiz/" style="color:var(--blue);font-weight:700">地元の名物・歴史も知りたい？ ご当地クイズで遊ぶ →</a></p>
+    <nav class="pzlist" aria-label="ほかのパズル"><span class="lbl">一覧：</span><a href="/play/list/">市区町村パズル一覧</a><a href="/play/municipality/15100/">新潟市の町・字等</a><span class="navbr"></span><span class="lbl">全国・東京23区・政令市：</span><a href="/play/">東京23区</a><a href="/play/japan/">全国47都道府県</a><a href="/play/osaka/">大阪</a><a href="/play/yokohama/">横浜</a><a href="/play/nagoya/">名古屋</a><a href="/play/sapporo/">札幌</a><a href="/play/kobe/">神戸</a><a href="/play/kyoto/">京都</a><a href="/play/fukuoka/">福岡</a><a href="/play/kawasaki/">川崎</a><a href="/play/saitama/">さいたま</a><a href="/play/hiroshima/">広島</a><a href="/play/sendai/">仙台</a><a href="/play/chiba/">千葉</a><a href="/play/kitakyushu/">北九州</a><b class="cur">新潟</b><a href="/play/sakai/">堺</a><a href="/play/okayama/">岡山</a><a href="/play/kumamoto/">熊本</a><a href="/play/shizuoka/">静岡</a><a href="/play/hamamatsu/">浜松</a><a href="/play/sagamihara/">相模原</a><span class="navbr"></span><span class="lbl">都道府県の市区町村：</span><a href="/play/pref-hokkaido/">北海道</a><a href="/play/pref-aomori/">青森県</a><a href="/play/pref-iwate/">岩手県</a><a href="/play/pref-miyagi/">宮城県</a><a href="/play/pref-akita/">秋田県</a><a href="/play/pref-yamagata/">山形県</a><a href="/play/pref-fukushima/">福島県</a><a href="/play/pref-ibaraki/">茨城県</a><a href="/play/pref-tochigi/">栃木県</a><a href="/play/pref-gunma/">群馬県</a><a href="/play/pref-saitama/">埼玉県</a><a href="/play/pref-chiba/">千葉県</a><a href="/play/pref-tokyo/">東京都</a><a href="/play/pref-kanagawa/">神奈川県</a><a href="/play/pref-niigata/">新潟県</a><a href="/play/pref-toyama/">富山県</a><a href="/play/pref-ishikawa/">石川県</a><a href="/play/pref-fukui/">福井県</a><a href="/play/pref-yamanashi/">山梨県</a><a href="/play/pref-nagano/">長野県</a><a href="/play/pref-gifu/">岐阜県</a><a href="/play/pref-shizuoka/">静岡県</a><a href="/play/pref-aichi/">愛知県</a><a href="/play/pref-mie/">三重県</a><a href="/play/pref-shiga/">滋賀県</a><a href="/play/pref-kyoto/">京都府</a><a href="/play/pref-osaka/">大阪府</a><a href="/play/pref-hyogo/">兵庫県</a><a href="/play/pref-nara/">奈良県</a><a href="/play/pref-wakayama/">和歌山県</a><a href="/play/pref-tottori/">鳥取県</a><a href="/play/pref-shimane/">島根県</a><a href="/play/pref-okayama/">岡山県</a><a href="/play/pref-hiroshima/">広島県</a><a href="/play/pref-yamaguchi/">山口県</a><a href="/play/pref-tokushima/">徳島県</a><a href="/play/pref-kagawa/">香川県</a><a href="/play/pref-ehime/">愛媛県</a><a href="/play/pref-kochi/">高知県</a><a href="/play/pref-fukuoka/">福岡県</a><a href="/play/pref-saga/">佐賀県</a><a href="/play/pref-nagasaki/">長崎県</a><a href="/play/pref-kumamoto/">熊本県</a><a href="/play/pref-oita/">大分県</a><a href="/play/pref-miyazaki/">宮崎県</a><a href="/play/pref-kagoshima/">鹿児島県</a><a href="/play/pref-okinawa/">沖縄県</a></nav>
     </div>
     <aside class="jm-app-promo" data-promo-placement="puzzle_content" aria-label="日本地図 都市パズルのストア案内">
 <picture class="jm-app-promo-brand"><source srcset="/assets/japanmap/logo.webp" type="image/webp">
@@ -231,123 +134,9 @@
 <a class="jm-app-promo-badge jm-app-promo-steam" href="https://store.steampowered.com/app/4966740/" aria-label="Steamで見る（PC版）">
 <img src="/assets/japanmap/steam_logo.svg" alt="Steam" width="100" height="30" loading="lazy" decoding="async"></a>
 </div></aside>
-    <p class="wards">収録エリア（全8区）：中央区、北区、南区、東区、江南区、秋葉区、西区、西蒲区</p>
-<section class="howto"><h2>新潟市の地図パズルの遊び方</h2><ol><li>下のトレイからピースを1つ選んで、地図の上へドラッグします。</li><li>正しい位置に近づくと自動で吸い付いて、ピースが地図にはまります。</li><li>全8区をそろえるとクリア。かかった時間が出ます。</li></ol><h2>よくある質問</h2><h3>新潟市の地図パズルは無料で遊べますか？</h3><p>はい。インストールも会員登録も不要で、ブラウザだけで何度でも無料で遊べます。</p><h3>ピースは全部でいくつありますか？</h3><p>全8区です。すべて正しい位置に置くとクリアになります。</p><h3>スマートフォンでも遊べますか？</h3><p>遊べます。ピースを指でドラッグして地図の上に置いてください。</p><h3>もっと細かい単位でも遊べますか？</h3><p>はい。ブラウザで市区町村を選ぶと、町・字などの形を組み合わせて遊べます。政令指定都市は区を選んでください。一部の町村では国勢調査の基本単位区を使います。</p></section>
-    <footer class="pg">地図データ：国土交通省 国土数値情報（CC BY 4.0）／ <a href="/">japan-map.app</a></footer>
+    <p class="wards">収録エリア（全8区）：中央区（ちゅうおうく）、北区（きたく）、南区（みなみく）、東区（ひがしく）、江南区（こうなんく）、秋葉区（あきはく）、西区（にしく）、西蒲区（にしかんく）</p>
+<section class="howto"><h2>新潟市の地図パズルの遊び方</h2><ol><li>「パズルを始める」を押すと、画面いっぱいに地図が開きます。</li><li>トレイからピースを1つ選んで、地図の上へドラッグします。</li><li>正しい位置に近づくと自動で吸い付いて、ピースが地図にはまります。</li><li>全8区をそろえるとクリア。かかった時間が出ます。</li></ol><h2>よくある質問</h2><h3>新潟市の地図パズルは無料で遊べますか？</h3><p>はい。インストールも会員登録も不要で、ブラウザだけで何度でも無料で遊べます。</p><h3>ピースは全部でいくつありますか？</h3><p>全8区です。すべて正しい位置に置くとクリアになります。</p><h3>スマートフォンでも遊べますか？</h3><p>遊べます。始めると画面いっぱいに地図が開くので、ピースを指でドラッグして置いてください。2本指で地図を拡大できます。</p><h3>むずかしいときはどうすればいいですか？</h3><p>「ヒント」を押すと、選んだピースの場所が色で分かります。「自動」をONにすると、タップするだけでピースがはまります（1ピースごとに30秒がタイムに足されます）。</p><h3>途中でやめても続きから遊べますか？</h3><p>はい。同じブラウザなら、次に開いたときに続きから遊べます。</p><h3>もっと細かい単位でも遊べますか？</h3><p>はい。ブラウザで市区町村を選ぶと、町・字などの形を組み合わせて遊べます。政令指定都市は区を選んでください。一部の町村では国勢調査の基本単位区を使います。</p></section>
+    <footer class="pg">地図データ：国土交通省 国土数値情報（CC BY 4.0）／ BGM：<a href="https://music.storyinvention.com/">もみじばミュージック</a> ／ <a href="/">japan-map.app</a></footer>
   </div>
-
-<script>
-(function(){
-  var SVGNS = "http://www.w3.org/2000/svg";
-  var SNAP = 90.09, NP = 8, FONT = 52.05, PNAME = 32.27;
-  var board = document.getElementById('board');
-  var placed = document.getElementById('placed');
-  var tray = document.getElementById('tray');
-  var progEl = document.getElementById('prog'), timeEl = document.getElementById('time');
-  var winEl = document.getElementById('win');
-  var solved = 0, started = false, t0 = 0, done = false, raf = 0;
-
-  var AC = null, muted = false;
-  function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
-    if(AC && AC.state === 'suspended'){ AC.resume(); } return AC; }
-  function beep(freq, dur, type, vol, delay){
-    if(muted) return; var c = ac(); if(!c) return;
-    var o = c.createOscillator(), g = c.createGain();
-    o.type = type||'sine'; o.frequency.value = freq; o.connect(g); g.connect(c.destination);
-    var t = c.currentTime + (delay||0);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol||0.2, t+0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-    o.start(t); o.stop(t+dur+0.03);
-  }
-  function sePick(){ beep(300, 0.06, 'triangle', 0.12); }
-  function seSnap(){ beep(620, 0.08, 'sine', 0.2); beep(880, 0.12, 'sine', 0.2, 0.06); }
-  function seClear(){ [523,659,784,1047].forEach(function(f,i){ beep(f, 0.2, 'sine', 0.22, i*0.11); }); }
-
-  function tick(){ if(done) return; timeEl.textContent = ((Date.now()-t0)/1000).toFixed(1); raf = requestAnimationFrame(tick); }
-  function startTimer(){ if(!started){ started = true; t0 = Date.now(); tick(); } }
-
-  function toBoard(cx, cy){ var p = board.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(board.getScreenCTM().inverse()); }
-  function boardScale(){ var m = board.getScreenCTM(); return m ? m.a : (board.getBoundingClientRect().width / board.viewBox.baseVal.width); }
-
-  var pend = null, drag = null;
-  function makeGhost(th){
-    var vb = th.dataset.vb.split(' ').map(parseFloat);
-    var s = boardScale();
-    var g = document.createElementNS(SVGNS, 'svg');
-    g.setAttribute('class', 'ghost'); g.setAttribute('viewBox', th.dataset.vb);
-    g.style.width = (vb[2]*s)+'px'; g.style.height = (vb[3]*s)+'px'; g.style.overflow = 'visible';
-    var u = document.createElementNS(SVGNS, 'use');
-    u.setAttribute('href', '#'+th.dataset.pid); u.setAttribute('fill', th.dataset.color);
-    g.appendChild(u); document.body.appendChild(g);
-    var cx = parseFloat(th.dataset.cx), cy = parseFloat(th.dataset.cy);
-    return { el:g, offx:(cx-vb[0])*s, offy:(cy-vb[1])*s };
-  }
-  function moveGhost(cx, cy){ if(!drag) return; drag.el.style.left=(cx-drag.offx)+'px'; drag.el.style.top=(cy-drag.offy)+'px'; }
-  function startDrag(th, cx, cy){ drag = makeGhost(th); drag.th = th; th.style.visibility = 'hidden'; moveGhost(cx, cy); startTimer(); sePick(); }
-  function endDrag(cx, cy){
-    if(!drag) return;
-    var th = drag.th; drag.el.remove();
-    var b = toBoard(cx, cy), hx = parseFloat(th.dataset.cx), hy = parseFloat(th.dataset.cy);
-    var tolerance = pend && !pend.mouse ? Math.max(SNAP, 12 / boardScale()) : SNAP;
-    var bounds = board.getBoundingClientRect();
-    if(cx >= bounds.left && cx <= bounds.right && cy >= bounds.top && cy <= bounds.bottom &&
-       Math.hypot(b.x-hx, b.y-hy) < tolerance){
-      var g = document.createElementNS(SVGNS, 'g'); g.setAttribute('class','piece');
-      var u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href','#'+th.dataset.pid); u.setAttribute('fill', th.dataset.color);
-      g.appendChild(u);
-      var lcx = th.dataset.cx, lcy = parseFloat(th.dataset.cy), rd = th.dataset.reading;
-      function mkT(cls, yy, s){ var t=document.createElementNS(SVGNS,'text'); t.setAttribute('class',cls); t.setAttribute('x',lcx); t.setAttribute('y',yy); t.textContent=s; return t; }
-      if(rd){ g.appendChild(mkT('ruby', lcy - PNAME*0.6, rd)); g.appendChild(mkT('name', lcy + PNAME*0.34, th.dataset.label)); }
-      else { g.appendChild(mkT('name', lcy, th.dataset.label)); }
-      placed.appendChild(g);
-      th.classList.add('gone'); solved++; progEl.textContent = solved + ' / ' + NP; seSnap();
-      if(solved === NP){ done = true; cancelAnimationFrame(raf);
-        document.getElementById('wintime').textContent = 'タイム ' + ((Date.now()-t0)/1000).toFixed(1) + '秒';
-        winEl.classList.add('show'); seClear(); }
-    } else { th.style.visibility = ''; }
-    drag = null;
-  }
-
-  tray.querySelectorAll('.thumb').forEach(function(th){
-    th.addEventListener('pointerdown', function(e){
-      if(done || pend || !e.isPrimary || e.button !== 0 || th.classList.contains('gone')) return;
-      pend = { th:th, id:e.pointerId, sx:e.clientX, sy:e.clientY, mouse:(e.pointerType==='mouse') };
-    });
-  });
-  document.addEventListener('pointermove', function(e){
-    if(drag && (!pend || e.pointerId===pend.id)){ moveGhost(e.clientX, e.clientY); return; }
-    if(!pend || e.pointerId!==pend.id) return;
-    var dx = e.clientX-pend.sx, dy = e.clientY-pend.sy;
-    if(pend.mouse){ if(Math.abs(dx)+Math.abs(dy) > 3){ startDrag(pend.th, e.clientX, e.clientY); } return; }
-    if(Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)){ startDrag(pend.th, e.clientX, e.clientY); }
-    else if(Math.abs(dx) > 10){ pend = null; }
-  });
-  document.addEventListener('pointerup', function(e){
-    if(!pend || pend.id !== e.pointerId) return;
-    if(drag) endDrag(e.clientX, e.clientY);
-    pend = null;
-  });
-  document.addEventListener('pointercancel', function(e){
-    if(!pend || pend.id !== e.pointerId) return;
-    if(drag){ drag.el.remove(); drag.th.style.visibility = ''; drag = null; }
-    pend = null;
-  });
-
-  function shuffleTray(){ var ths = Array.prototype.slice.call(tray.querySelectorAll('.thumb'));
-    for(var i=ths.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); tray.insertBefore(ths[j], ths[i].nextSibling); var tmp=ths[i]; ths[i]=ths[j]; ths[j]=tmp; } }
-  function reset(){
-    cancelAnimationFrame(raf); solved = 0; started = false; done = false;
-    progEl.textContent = '0 / '+NP; timeEl.textContent = '0.0'; winEl.classList.remove('show');
-    while(placed.firstChild) placed.removeChild(placed.firstChild);
-    shuffleTray();
-    tray.querySelectorAll('.thumb').forEach(function(t){ t.classList.remove('gone'); t.style.visibility=''; });
-    tray.scrollLeft = 0;
-  }
-  document.getElementById('reset').addEventListener('click', reset);
-  document.getElementById('again').addEventListener('click', reset);
-  document.getElementById('mute').addEventListener('click', function(){ muted = !muted; this.textContent = muted ? '🔇' : '🔊'; if(!muted) ac(); });
-  shuffleTray();
-})();
-</script>
 </body>
 </html>

@@ -1,27 +1,46 @@
+// The map puzzle of every web page: prefectures, city wards and municipalities.
+// The page shows the outline and a start button. Starting covers the whole window with a
+// game screen that never scrolls, laid out like the app's (scripts/puzzle.gd).
 (() => {
   "use strict";
   const game = document.getElementById("game");
   if (!game) return;
 
+  const sound = window.PuzzleSound;
   const svgNS = "http://www.w3.org/2000/svg";
-  const pageSize = 12;
   // Same feel as the app: a finger holds the piece below it, a mouse holds it directly.
   const fingerLift = 72;
   const holdMs = 200;
+  // Holding a finger on the tray in the automatic mode places pieces faster and faster.
+  const autoSteps = [{from: 64, wait: 30, db: -15}, {from: 16, wait: 50, db: -10}, {from: 0, wait: 200, db: 0}];
+  const autoPenaltyMs = 30000;
+  const manyPieces = 100;
   const colors = ["#4dabf7", "#ea705f", "#159d84", "#e29b24", "#8b6bce", "#d674a6",
                   "#56a546", "#5287bf", "#d08751", "#3aa7b4", "#bf705f", "#8975b3"];
-  // The finished outline is visible before the game starts, in the same frame as the game.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const eventName = game.dataset.event || "municipal_puzzle";
+  const courseName = game.dataset.name || document.querySelector("h1")?.textContent || "地図パズル";
+
   game.innerHTML = `<button type="button" class="primary" id="game-start">パズルを始める</button>
+    <button type="button" id="game-restart" hidden>最初から遊ぶ</button>
     <p role="status" id="load-message"></p>
-    <div class="board-frame"><svg id="puzzle-board" role="img" aria-label="これから組み立てる地図" style="touch-action:manipulation"></svg></div>`;
+    <svg id="map-preview" role="img" aria-label="これから組み立てる地図"></svg>`;
   game.dataset.state = "idle";
   const start = document.getElementById("game-start");
+  const restart = document.getElementById("game-restart");
+  const loadMessage = document.getElementById("load-message");
+  const preview = document.getElementById("map-preview");
 
   let course = null;
   async function fetchCourse() {
-    const response = await fetch(game.dataset.src || "./data.json");
-    if (!response.ok) throw new Error("Map load failed");
-    const data = await response.json();
+    const inline = document.getElementById("course-data");
+    let data;
+    if (inline) data = JSON.parse(inline.textContent);
+    else {
+      const response = await fetch(game.dataset.src || "./data.json");
+      if (!response.ok) throw new Error("Map load failed");
+      data = await response.json();
+    }
     if (!data.pieces.length) throw new Error("Empty map");
     return data;
   }
@@ -41,11 +60,7 @@
     } catch { /* Storage is optional in private and restricted browsers. */ }
     return placed;
   }
-  function worldView([left, top, width, height]) {
-    const padding = Math.max(width, height) * 0.035;
-    return [left-padding, top-padding, width+2*padding, height+2*padding];
-  }
-  function drawPieces(board, pieces, placed) {
+  function drawPieces(layer, pieces, placed) {
     const shapes = pieces.map((piece, index) => {
       const path = document.createElementNS(svgNS, "path");
       path.dataset.slot = index;
@@ -55,384 +70,715 @@
       path.classList.toggle("solved", placed.has(index));
       return path;
     });
-    const layer = document.createDocumentFragment();
+    const drawing = document.createDocumentFragment();
     // Draw enclaves on top of the containing polygon.
     pieces.map((_, i) => i).sort((a, b) => (pieces[a].nested || 0) - (pieces[b].nested || 0))
-      .forEach(index => layer.append(shapes[index]));
-    board.append(layer);
+      .forEach(index => drawing.append(shapes[index]));
+    layer.replaceChildren(drawing);
     return shapes;
   }
 
-  loadCourse().then(({pieces, box}) => {
-    if (game.dataset.state !== "idle") return;
-    const board = document.getElementById("puzzle-board");
-    board.setAttribute("viewBox", worldView(box).join(" "));
-    drawPieces(board, pieces, savedPieces(pieces));
+  function showEntry({pieces, box}) {
+    const placed = savedPieces(pieces), complete = placed.size === pieces.length;
+    const padding = Math.max(box[2], box[3]) * .035;
+    preview.setAttribute("viewBox", [box[0]-padding, box[1]-padding, box[2]+2*padding, box[3]+2*padding].join(" "));
+    drawPieces(preview, pieces, placed);
+    preview.toggleAttribute("hidden", false);
+    start.textContent = complete ? "もう一度遊ぶ"
+      : placed.size ? `つづきから遊ぶ（${placed.size} / ${pieces.length}）` : "パズルを始める";
+    restart.hidden = !placed.size || complete;
+  }
+  loadCourse().then(data => {
+    if (game.dataset.state === "idle") showEntry(data);
   }).catch(() => {
     // Starting the game retries and reports the problem.
-    if (game.dataset.state === "idle") game.querySelector(".board-frame").hidden = true;
+    if (game.dataset.state === "idle") preview.toggleAttribute("hidden", true);
   });
 
-  start.addEventListener("click", async () => {
+  async function open(fresh) {
     if (start.disabled) return;
-    start.disabled = true;
+    sound.unlock();  // only inside a tap or a key press
+    start.disabled = restart.disabled = true;
     game.dataset.state = "loading";
-    document.getElementById("load-message").textContent = "地図を読み込み中…";
+    loadMessage.textContent = "地図を読み込み中…";
     try {
-      play(await loadCourse());
-    } catch {
-      game.innerHTML = '<p role="alert">地図を読み込めませんでした。通信を確認してください。</p>';
-      game.append(start);
+      const data = await loadCourse();
+      loadMessage.textContent = "";
+      play(data, fresh);
+    } catch (error) {
+      loadMessage.textContent = "地図を読み込めませんでした。通信を確認してください。";
       start.textContent = "もう一度読み込む";
-      const status = document.createElement("p");
-      status.id = "load-message";
-      status.setAttribute("role", "status");
-      game.append(status);
-      start.disabled = false;
       game.dataset.state = "error";
+      if (course) throw error;  // not a network problem
+    } finally {
+      start.disabled = restart.disabled = false;
     }
-  });
+  }
+  start.addEventListener("click", () => open(false));
+  restart.addEventListener("click", () => open(true));
+  preview.addEventListener("click", () => open(false));
 
-  function play({pieces, box}) {
-    game.innerHTML = `
-      <div class="game-head"><strong id="puzzle-progress"></strong>
-        <span class="clock">タイム <strong id="puzzle-time">0.0秒</strong></span>
-        <button type="button" id="puzzle-sound" aria-pressed="true">音オン</button>
-        <button type="button" id="game-reset">やり直す</button></div>
-      <div class="board-frame"><svg id="puzzle-board" tabindex="0" role="group" aria-label="配置する地図" aria-describedby="puzzle-help"></svg>
-        <div id="puzzle-clear" role="status" hidden><strong>クリア！</strong><span id="clear-time"></span></div></div>
-      <div class="map-tools">
-        <button type="button" id="zoom-in" aria-label="地図を拡大">＋</button>
-        <button type="button" id="zoom-out" aria-label="地図を縮小">−</button>
-        <button type="button" id="map-fit">全体</button>
+  function clockText(ms) {
+    const tenths = Math.floor(ms / 100), two = n => String(n).padStart(2, "0");
+    const seconds = Math.floor(tenths / 10), minutes = Math.floor(seconds / 60);
+    if (minutes >= 60) return `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(seconds % 60)}`;
+    return `${two(minutes)}:${two(seconds % 60)}.${tenths % 10}`;
+  }
+
+  function play({pieces, box}, fresh) {
+    const closing = new AbortController(), signal = closing.signal;
+    const on = (target, type, handler, options) => target.addEventListener(type, handler, {signal, ...options});
+
+    // ---- The screen. The page behind it stays where it is and cannot be reached.
+    const screen = document.createElement("div");
+    screen.id = "puzzle-screen";
+    screen.innerHTML = `
+      <header class="play-head">
+        <button type="button" id="game-close" aria-label="ページにもどる">‹ もどる</button>
+        <p class="play-info"><strong id="play-name"></strong>
+          <span><span id="puzzle-progress"></span><span id="puzzle-time"></span></span></p>
+        <button type="button" id="auto-mode" aria-pressed="false">自動</button>
         <button type="button" id="piece-hint">ヒント</button>
+        <button type="button" id="show-result" hidden>結果</button>
+        <button type="button" id="game-menu">メニュー</button>
+      </header>
+      <div class="play-map">
+        <div class="board-frame"><svg id="puzzle-board" tabindex="0" role="group" aria-label="配置する地図"
+          aria-description="ピースを選んでEnter、左右キーで置く場所を選んでEnter"><g id="map-layer"></g><g id="map-names"></g></svg></div>
+        <p id="piece-status" role="status"></p>
+        <div class="map-tools">
+          <button type="button" id="puzzle-sound" class="round" aria-pressed="true" aria-label="音"></button>
+          <button type="button" id="zoom-in" class="round" aria-label="地図を拡大">＋</button>
+          <button type="button" id="zoom-out" class="round" aria-label="地図を縮小">−</button>
+          <button type="button" id="map-fit" class="round" aria-label="地図全体を表示">全体</button>
+        </div>
       </div>
-      <div class="tray-head"><p id="piece-status" role="status"></p>
-        <div class="tray-pages"><button type="button" id="tray-prev" aria-label="前のピース一覧">‹</button>
-        <span id="tray-page"></span><button type="button" id="tray-next" aria-label="次のピース一覧">›</button></div></div>
-      <div id="piece-tray" aria-label="ピースのトレイ"></div>
-      <p id="puzzle-help" class="map-instructions">トレイを横に送ってピースを探し、上の地図へドラッグ。タップでも置けます。スマホでは2本指で地図を拡大できます。キーボードではピースを選んで Enter、左右キーで置く場所を選んで Enter。</p>
-      <div class="reset-panel" hidden><p>このコースを最初から遊びますか？</p>
-        <button type="button" id="reset-yes">最初から遊ぶ</button>
-        <button type="button" id="reset-no">続ける</button></div>`;
+      <div id="piece-tray" role="group" aria-label="ピースのトレイ"></div>`;
+    const outside = [...document.body.children].filter(element => !element.inert);
+    document.body.append(screen);
+    outside.forEach(element => { element.inert = true; });
+    document.documentElement.classList.add("puzzle-open");
+    // Undo a page zoom. Inside the game two fingers belong to the map.
+    const viewport = document.querySelector('meta[name="viewport"]'), viewportContent = viewport?.content;
+    if (viewport) viewport.content = "width=device-width, initial-scale=1, maximum-scale=1";
+
     const el = id => document.getElementById(id);
-    const board = el("puzzle-board");
-    const status = el("piece-status");
-    const tray = el("piece-tray");
-    const resetPanel = game.querySelector(".reset-panel");
-    const totalPages = Math.ceil(pieces.length / pageSize);
-    const storageKey = storageKeyFor(pieces);
+    const head = screen.querySelector(".play-head"), map = screen.querySelector(".play-map");
+    const board = el("puzzle-board"), layer = el("map-layer"), names = el("map-names");
+    const status = el("piece-status"), tray = el("piece-tray");
+    el("play-name").textContent = courseName;
+    screen.setAttribute("aria-label", courseName);
+
+    const storageKey = storageKeyFor(pieces), elapsedKey = storageKey + ":elapsed", autoKey = storageKey + ":auto";
     const placed = savedPieces(pieces);
-    let page = 0;
+    let mode = fresh || placed.size === pieces.length ? "restart" : placed.size ? "resume" : "new";
     let selected = null;
     let hinted = null;
+    let keyboardTarget = null;
+    let auto = false;
+    let autoUsed = false;
     const boardPointers = new Map();
     let boardGesture = null;
     let trayPointer = null;
-    let trayGesture = null;
     let trayGlide = 0;
-    let keyboardTarget = null;
-    let audio = null;
-    let muted = false;
+
+    // ---- Time and progress
     let elapsed = 0;
     let runningSince = null;
     let timer = null;
-    const elapsedKey = storageKey + ":elapsed";
+    let saving = 0;
+    if (mode === "restart") {
+      placed.clear();
+      forget();
+    }
     try {
       elapsed = Math.max(0, Number(localStorage.getItem(elapsedKey)) || 0);
-      muted = localStorage.getItem("municipal-map:muted") === "1";
-    } catch { /* Preferences and progress also work in memory. */ }
+      autoUsed = localStorage.getItem(autoKey) === "1";
+    } catch { /* Progress also works in memory. */ }
 
+    function forget() {
+      try { [storageKey, elapsedKey, autoKey].forEach(key => localStorage.removeItem(key)); } catch { /* optional */ }
+    }
     function timeMs() {
       return elapsed + (runningSince === null ? 0 : performance.now() - runningSince);
     }
     function renderTime() {
-      el("puzzle-time").textContent = (timeMs() / 1000).toFixed(1) + "秒";
+      el("puzzle-time").textContent = clockText(timeMs());
     }
     function startTime() {
-      if (runningSince !== null || placed.size === pieces.length) return;
+      if (runningSince !== null || panel || document.hidden || placed.size === pieces.length) return;
       runningSince = performance.now();
       timer = setInterval(renderTime, 100);
     }
     function stopTime() {
+      const running = runningSince !== null;
       elapsed = timeMs();
       runningSince = null;
       clearInterval(timer);
       renderTime();
+      return running;
     }
-    function saveTime() {
-      try { localStorage.setItem(elapsedKey, String(timeMs())); } catch { /* optional */ }
+    function saveNow() {
+      clearTimeout(saving);
+      saving = 0;
+      try {
+        localStorage.setItem(elapsedKey, String(timeMs()));
+        if (autoUsed) localStorage.setItem(autoKey, "1");
+        localStorage.setItem(storageKey, JSON.stringify(Array.from(placed, i => [i, pieces[i].name])));
+      } catch { /* Gameplay also works without persistence. */ }
     }
-    let pausedByVisibility = false;
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && runningSince !== null) {
-        pausedByVisibility = true;
-        stopTime();
-        saveTime();
-      } else if (!document.hidden && pausedByVisibility) {
-        pausedByVisibility = false;
-        startTime();
+    // The automatic mode places up to 30 pieces a second.
+    function save() {
+      if (!auto) saveNow();
+      else saving ||= setTimeout(saveNow, 400);
+    }
+    let resumeTime = false;
+    on(document, "visibilitychange", () => {
+      if (document.hidden) {
+        cancelDrag();
+        resumeTime = stopTime();
+        saveNow();
+        sound.pause();
+      } else {
+        sound.resume();
+        if (resumeTime) startTime();
+        resumeTime = false;
       }
     });
-    window.addEventListener("pagehide", saveTime);
+    on(window, "pagehide", saveNow);
 
-    function sound(freq, duration, delay = 0) {
-      if (muted) return;
+    function track(suffix) {
       try {
-        audio ||= new (window.AudioContext || window.webkitAudioContext)();
-        if (audio.state === "suspended") audio.resume().catch(() => {});
-        const oscillator = audio.createOscillator(), gain = audio.createGain();
-        const t = audio.currentTime + delay;
-        oscillator.frequency.value = freq;
-        gain.gain.setValueAtTime(.0001, t);
-        gain.gain.linearRampToValueAtTime(.12, t + .01);
-        gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
-        oscillator.connect(gain);
-        gain.connect(audio.destination);
-        oscillator.start(t);
-        oscillator.stop(t + duration + .01);
-      } catch { /* Sound is optional. */ }
-    }
-    function updateSound() {
-      el("puzzle-sound").textContent = muted ? "音オフ" : "音オン";
-      el("puzzle-sound").setAttribute("aria-pressed", String(!muted));
-    }
-    el("puzzle-sound").onclick = () => {
-      muted = !muted;
-      updateSound();
-      try { localStorage.setItem("municipal-map:muted", muted ? "1" : "0"); } catch { /* optional */ }
-      sound(620, .08);
-    };
-    updateSound();
-    renderTime();
-
-    const world = worldView(box);
-    let view = [...world];
-    let assisted = false;
-
-    // Scroll only when needed, keeping both ends of a drag visible.
-    function showPlayArea() {
-      const top = game.getBoundingClientRect().top;
-      const bottom = tray.getBoundingClientRect().bottom;
-      const height = window.visualViewport?.height || innerHeight;
-      if (top >= 0 && bottom <= height - 6) return;
-      const boardTop = board.getBoundingClientRect().top;
-      const first = bottom - top <= height - 12 ? top : boardTop;
-      window.scrollBy(0, first - Math.max(6, (height - (bottom - first)) / 2));
-    }
-    const shapes = drawPieces(board, pieces, placed);
-
-    function drawView() {
-      // Clamp to the whole course so panning never loses the map.
-      view[0] = Math.max(world[0], Math.min(world[0]+world[2]-view[2], view[0]));
-      view[1] = Math.max(world[1], Math.min(world[1]+world[3]-view[3], view[1]));
-      board.setAttribute("viewBox", view.join(" "));
-      board.classList.toggle("zoomed", view[2] < world[2]);
-      el("zoom-out").disabled = view[2] >= world[2];
-      el("zoom-in").disabled = view[2] <= world[2] / 65536;
-    }
-    const limitZoom = fraction => Math.min(1, Math.max(1/65536, fraction));
-    function zoom(scale, x = view[0]+view[2]/2, y = view[1]+view[3]/2) {
-      const fraction = limitZoom(view[2] / world[2] * scale);
-      view = [x-world[2]*fraction/2, y-world[3]*fraction/2, world[2]*fraction, world[3]*fraction];
-      drawView();
-    }
-    function fitMap() {
-      assisted = false;
-      view = [...world];
-      drawView();
-    }
-    el("zoom-in").onclick = () => zoom(0.5);
-    el("zoom-out").onclick = () => zoom(2);
-    el("map-fit").onclick = fitMap;
-
-    function clearHint() {
-      if (hinted !== null) shapes[hinted].classList.remove("hint");
-      hinted = null;
-    }
-    function select(index) {
-      if (selected !== index) clearHint();
-      clearKeyboard();
-      selected = index;
-      startTime();
-      for (const button of tray.children) {
-        button.setAttribute("aria-pressed", String(Number(button.dataset.piece) === index));
-      }
-      el("piece-hint").disabled = false;
-      status.textContent = pieces[index].name + "を地図に置いてください。";
-    }
-    el("piece-hint").onclick = () => {
-      if (selected === null) return;
-      const piece = pieces[selected];
-      const [x,y,w,h] = piece.focusBox || piece.box;
-      assisted = true;
-      // Give small town polygons enough screen space even on the largest courses.
-      const fraction = Math.min(1, Math.max(w/world[2], h/world[3]) * 3);
-      zoom(fraction * world[2] / view[2], x+w/2, y+h/2);
-      shapes[selected].classList.add("hint");
-      hinted = selected;
-      status.textContent = piece.name + (piece.focusBox ? "の主な部分を拡大しました。" : "の場所を色で示しました。");
-      showPlayArea();
-    };
-
-    function goToPage(nextPage) {
-      const scrollLeft = page === nextPage ? tray.scrollLeft : 0;
-      stopTrayGlide();
-      page = nextPage;
-      selected = null;
-      clearHint();
-      clearKeyboard();
-      el("piece-hint").disabled = true;
-      status.textContent = pieces.length > 100 && matchMedia("(pointer: coarse)").matches
-        ? "小さなピースはタップで拡大" : "ピースを地図へドラッグ";
-      const fragment = document.createDocumentFragment();
-      for (let i = page*pageSize; i < Math.min((page+1)*pageSize, pieces.length); i++) {
-        const piece = pieces[i];
-        const button = document.createElement("button");
-        button.type = "button";
-        button.style.setProperty("--piece-color", colors[i % colors.length]);
-        button.dataset.piece = i;
-        button.disabled = placed.has(i);
-        button.setAttribute("aria-pressed", "false");
-        const thumbnail = document.createElementNS(svgNS, "svg");
-        thumbnail.setAttribute("viewBox", (piece.focusBox || piece.box).join(" "));
-        thumbnail.setAttribute("aria-hidden", "true");
-        // Safari paints a <use> of the slot in the colour of the empty slot.
-        const shape = document.createElementNS(svgNS, "path");
-        shape.setAttribute("d", piece.d);
-        shape.setAttribute("fill-rule", "evenodd");
-        thumbnail.append(shape);
-        const label = document.createElement("span");
-        label.textContent = piece.name;
-        if (piece.reading && piece.reading !== piece.name) {
-          const ruby = document.createElement("ruby");
-          const reading = document.createElement("rt");
-          reading.textContent = piece.reading;
-          ruby.append(label.textContent, reading);
-          label.replaceChildren(ruby);
-        }
-        button.append(thumbnail, label);
-        fragment.append(button);
-      }
-      tray.replaceChildren(fragment);
-      tray.scrollLeft = scrollLeft;
-      el("tray-page").textContent = (page+1) + " / " + totalPages;
-      el("tray-prev").disabled = page === 0;
-      el("tray-next").disabled = page+1 === totalPages;
-      game.querySelector(".tray-pages").hidden = totalPages === 1;
-    }
-    function turnPage(step) {
-      if (assisted) fitMap();
-      goToPage(page + step);
-    }
-    el("tray-prev").onclick = () => turnPage(-1);
-    el("tray-next").onclick = () => turnPage(1);
-    tray.onclick = event => {
-      const button = event.target.closest("button[data-piece]");
-      if (!button || button.disabled || (event.detail && trayGesture === "drag")) return;
-      const index = Number(button.dataset.piece);
-      select(index);
-      // Only a tap can reframe the board. A drag must retain its original scale.
-      // WebKit may send a compatibility mouse click after a touch pointer.
-      if (!event.detail || trayGesture !== "touch") return;
-      if (assisted) fitMap();
-      if (view[2] < world[2]) return;
-      const piece = pieces[index];
-      const [x, y, w, h] = piece.focusBox || piece.box;
-      if (Math.min(w, h) * board.getScreenCTM().a >= 24) return;
-      // Show the surrounding area. The exact outline stays hidden until ヒント.
-      const fraction = Math.min(.5, Math.max(w/world[2], h/world[3]) * 6);
-      zoom(fraction, x+w/2, y+h/2);
-      assisted = true;
-      status.textContent = piece.name + "の周辺を拡大しました。";
-      showPlayArea();
-    };
-
-    function track(eventName, mode) {
-      try {
-        window.gtag?.("event", eventName, {
+        window.gtag?.("event", eventName + suffix, {
           course_code: game.dataset.course, piece_count: pieces.length,
-          page_path: location.pathname, play_mode: mode
+          page_path: location.pathname, play_mode: mode, auto_used: autoUsed
         });
       } catch { /* Measurement must never interrupt a game. */ }
     }
 
-    let mode = placed.size ? "resume" : "new";
-    function updateProgress() {
-      const complete = placed.size === pieces.length;
-      game.dataset.state = complete ? "complete" : "playing";
-      el("puzzle-progress").textContent = placed.size + " / " + pieces.length + " ピース";
-      el("puzzle-clear").hidden = !complete;
-      if (complete) {
-        stopTime();
-        el("clear-time").textContent = "完成タイム " + el("puzzle-time").textContent;
-        view = [...world];
-        drawView();
-        status.textContent = "完成！ " + pieces.length + "ピースの地図がそろいました。";
+    // ---- Messages
+    let statusTimer = 0;
+    function say(text) {
+      status.textContent = text;
+      status.classList.remove("faded");
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => status.classList.add("faded"), 4000);
+    }
+    let panel = null;
+    let panelTime = false;
+    let panelFocus = null;
+    function openPanel(id, html, label) {
+      closePanel();
+      cancelDrag();
+      panelTime = stopTime();
+      panelFocus = document.activeElement;
+      panel = document.createElement("div");
+      panel.className = "play-panel";
+      panel.id = id;
+      panel.innerHTML = `<div class="play-card" role="dialog" aria-modal="true" aria-label="${label}">${html}</div>`;
+      [head, map, tray].forEach(part => { part.inert = true; });
+      screen.append(panel);
+      panel.querySelector("button.primary")?.focus({preventScroll: true});
+      return panel;
+    }
+    function closePanel() {
+      if (!panel) return;
+      panel.remove();
+      panel = null;
+      [head, map, tray].forEach(part => { part.inert = false; });
+      if (screen.contains(panelFocus)) panelFocus.focus({preventScroll: true});
+      if (panelTime) startTime();
+    }
+    const click = (id, handler) => { el(id).onclick = handler; };
+
+    const wide = matchMedia("(orientation: landscape)");  // the tray stands at the left
+
+    // ---- The map. The camera turns map coordinates into pixels of the board.
+    let shapes = drawPieces(layer, pieces, placed);
+    let size = [1, 1];
+    let fit = {scale: 1, x: 0, y: 0};
+    let camera = {...fit};
+    let assisted = false;
+    const focusOf = piece => piece.focusBox || piece.box;
+
+    function measure() {
+      size = [board.clientWidth || 1, board.clientHeight || 1];
+      // The whole map stays clear of the buttons: below it, or at the right of a wide screen.
+      const tools = screen.querySelector(".map-tools"), [width, height] = wide.matches
+        ? [size[0] - tools.offsetWidth, size[1]] : [size[0], size[1] - tools.offsetHeight];
+      const pad = Math.min(18, width * .04, height * .04);
+      const scale = Math.min((width - 2*pad) / box[2], (height - 2*pad) / box[3]);
+      fit = {scale, x: (width - box[2]*scale) / 2 - box[0]*scale, y: (height - box[3]*scale) / 2 - box[1]*scale};
+    }
+    let labelScale = 0;
+    function drawView() {
+      camera.scale = Math.min(fit.scale * 65536, Math.max(fit.scale, camera.scale));
+      const zoomed = camera.scale > fit.scale * 1.0001;
+      for (const [axis, k] of [["x", 0], ["y", 1]]) {
+        if (!zoomed) { camera[axis] = fit[axis]; continue; }
+        // Every part of the map can come out from under the buttons, but never gets lost.
+        const slack = size[k] * .35, length = box[k+2] * camera.scale, before = box[k] * camera.scale;
+        const low = size[k] - slack - length - before, high = slack - before;
+        camera[axis] = low > high ? (size[k] - length) / 2 - before : Math.min(high, Math.max(low, camera[axis]));
+      }
+      layer.setAttribute("transform", `matrix(${camera.scale} 0 0 ${camera.scale} ${camera.x} ${camera.y})`);
+      names.setAttribute("transform", `translate(${camera.x} ${camera.y})`);
+      board.classList.toggle("zoomed", zoomed);
+      el("zoom-out").disabled = el("map-fit").disabled = !zoomed;
+      if (labelScale !== camera.scale) {
+        labelScale = camera.scale;
+        labels.forEach(fitLabel);
       }
     }
+    function zoomAt(factor, x = size[0] / 2, y = size[1] / 2) {
+      const scale = Math.min(fit.scale * 65536, Math.max(fit.scale, camera.scale * factor));
+      const ratio = scale / camera.scale;
+      camera = {scale, x: x - (x - camera.x) * ratio, y: y - (y - camera.y) * ratio};
+      assisted = false;
+      drawView();
+    }
+    // Show a box of the map in the middle, `times` as large as the box itself.
+    function lookAt([x, y, w, h], times, least = 1) {
+      const scale = Math.max(fit.scale * least, Math.min(size[0] / w, size[1] / h) / times);
+      camera = {scale, x: size[0]/2 - (x + w/2) * scale, y: size[1]/2 - (y + h/2) * scale};
+      assisted = true;
+      drawView();
+    }
+    function fitMap() {
+      assisted = false;
+      camera = {...fit};
+      drawView();
+    }
+    click("zoom-in", () => zoomAt(2));
+    click("zoom-out", () => zoomAt(.5));
+    click("map-fit", fitMap);
+    on(board, "wheel", event => {
+      event.preventDefault();
+      const rect = board.getBoundingClientRect();
+      const step = event.deltaMode === 1 ? event.deltaY * 24 : event.deltaY;
+      zoomAt(Math.exp(-Math.max(-240, Math.min(240, step)) * (event.ctrlKey ? .01 : .0022)),
+        event.clientX - rect.left, event.clientY - rect.top);
+    }, {passive: false});
+    const toMap = (x, y) => new DOMPoint(x, y).matrixTransform(layer.getScreenCTM().inverse());
+    const toScreen = (x, y) => new DOMPoint(x, y).matrixTransform(layer.getScreenCTM());
+
+    // Names appear on placed pieces wherever they fit, so zooming in reveals more of them.
+    const labels = new Map();
+    function addLabel(index) {
+      if (!pieces[index].label) return;
+      const label = document.createElementNS(svgNS, "text");
+      const reading = document.createElementNS(svgNS, "tspan"), name = document.createElementNS(svgNS, "tspan");
+      reading.textContent = pieces[index].kana || "";
+      name.textContent = pieces[index].label;
+      reading.setAttribute("class", "kana");
+      label.append(reading, name);
+      labels.set(index, label);
+      names.append(label);
+      fitLabel(label, index);
+    }
+    function fitLabel(label, index) {
+      const {label: text, kana = "", ...piece} = pieces[index], [x, y, w, h] = focusOf(piece), s = camera.scale;
+      // Leave room around a name. The outline of a piece is smaller than its box.
+      const font = Math.min(18, w * s * .72 / text.length, h * s * .5);
+      label.toggleAttribute("hidden", font < 9);
+      if (font < 9) return;
+      const kanaFont = Math.min(font * .6, w * s / Math.max(1, kana.length));
+      const both = kana && kana !== text && kanaFont >= 6.5 && h * s > font * 2.8;
+      const [reading, name] = label.children;
+      reading.toggleAttribute("hidden", !both);
+      for (const [part, partSize, dy] of [[reading, kanaFont, -font * .62], [name, font, both ? font * .5 : font * .35]]) {
+        part.setAttribute("font-size", partSize);
+        part.setAttribute("x", (x + w/2) * s);
+        part.setAttribute("y", (y + h/2) * s + dy);
+      }
+    }
+
+    // ---- The tray: one line of all the pieces that are left, in random order
+    const scrollSide = () => wide.matches ? "scrollTop" : "scrollLeft";
+    function fillButton(button) {
+      const piece = pieces[button.dataset.piece];
+      const name = document.createElement("b"), reading = document.createElement("small");
+      name.textContent = piece.name;
+      name.style.fontSize = Math.min(15, Math.max(10.5, 84 / piece.name.length)) + "px";
+      if (piece.reading && piece.reading !== piece.name) {
+        reading.textContent = piece.reading;
+        reading.style.fontSize = Math.min(10, Math.max(8, 86 / piece.reading.length)) + "px";
+      }
+      const thumbnail = document.createElementNS(svgNS, "svg");
+      thumbnail.setAttribute("viewBox", focusOf(piece).join(" "));
+      thumbnail.setAttribute("aria-hidden", "true");
+      // Safari paints a <use> of the slot in the colour of the empty slot.
+      const shape = document.createElementNS(svgNS, "path");
+      shape.setAttribute("d", piece.d);
+      shape.setAttribute("fill-rule", "evenodd");
+      thumbnail.append(shape);
+      const label = document.createElement("span");
+      label.append(reading, name);
+      button.append(label, thumbnail);
+    }
+    const buttons = pieces.map((piece, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.piece = index;
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", piece.reading && piece.reading !== piece.name
+        ? `${piece.name}（${piece.reading}）` : piece.name);
+      button.style.setProperty("--piece-color", colors[index % colors.length]);
+      return button;
+    });
+    // Large courses have more than a thousand pieces. Draw the ones that come into sight.
+    const visible = new IntersectionObserver(entries => {
+      for (const {isIntersecting, target} of entries) {
+        if (!isIntersecting) continue;
+        visible.unobserve(target);
+        fillButton(target);
+      }
+    }, {root: tray, rootMargin: "400px"});
+    buttons.forEach(button => visible.observe(button));
+    function dealTray() {
+      const order = pieces.map((_, index) => index);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      buttons.forEach((button, index) => { button.hidden = placed.has(index); });
+      tray.replaceChildren(...order.map(index => buttons[index]));
+      tray.scrollLeft = tray.scrollTop = 0;
+    }
+    const firstLeft = () => {
+      for (const button of tray.children) if (!button.hidden) return button;
+      return null;
+    };
+
+    // ---- Selecting, hints and placing
+    function clearHint() {
+      if (hinted !== null) shapes[hinted].classList.remove("hint");
+      hinted = null;
+    }
+    function clearKeyboard() {
+      if (keyboardTarget !== null) shapes[keyboardTarget].classList.remove("keyboard-target");
+      keyboardTarget = null;
+    }
+    let spoken = null;
+    function readName(index) {
+      if (spoken === index) return;
+      spoken = index;
+      // As in the app: some voices read a lone は as わ.
+      sound.speak((pieces[index].reading || pieces[index].name).replaceAll("は", "ハ"));
+    }
+    function select(index) {
+      if (selected !== index) clearHint();
+      clearKeyboard();
+      if (selected !== null) buttons[selected].setAttribute("aria-pressed", "false");
+      selected = index;
+      startTime();
+      if (index === null) return;
+      buttons[index].setAttribute("aria-pressed", "true");
+      say(pieces[index].name + "を地図に置いてください。");
+      readName(index);
+    }
+    click("piece-hint", () => {
+      if (placed.size === pieces.length) return;
+      if (selected === null) {
+        const button = firstLeft();
+        select(Number(button.dataset.piece));
+        button.scrollIntoView({block: "nearest", inline: "nearest"});
+      }
+      const piece = pieces[selected];
+      // Give small town polygons enough screen space even on the largest courses.
+      lookAt(focusOf(piece), 3);
+      shapes[selected].classList.add("hint");
+      hinted = selected;
+      sound.hint();
+      say(piece.name + (piece.focusBox ? "の主な部分を拡大しました。" : "の場所を色で示しました。"));
+    });
+    // A tap on a piece selects it. Tiny pieces also bring their surroundings closer.
+    function tapPiece(index) {
+      select(index);
+      if (assisted) fitMap();
+      if (camera.scale > fit.scale * 1.0001) return;
+      const area = focusOf(pieces[index]);
+      if (Math.min(area[2], area[3]) * camera.scale >= 24) return;
+      // Show the surrounding area. The exact outline stays hidden until ヒント.
+      lookAt(area, 6, 2);
+      say(pieces[index].name + "の周辺を拡大しました。");
+    }
+
+    function renderProgress() {
+      el("puzzle-progress").textContent = placed.size + " / " + pieces.length;
+    }
+    function place(index, autoCount = 0) {
+      if (placed.has(index)) return;
+      const step = autoCount && autoSteps.find(({from}) => autoCount > from);
+      if (selected === index) select(null);
+      clearHint();
+      clearKeyboard();
+      startTime();
+      placed.add(index);
+      shapes[index].classList.add("solved");
+      buttons[index].hidden = true;
+      addLabel(index);
+      renderProgress();
+      burst(index, autoCount);
+      const complete = placed.size === pieces.length;
+      // The clear sound follows the last piece at once.
+      if (!complete) sound.chime(placed.size, step ? step.db : 0);
+      save();
+      if (!autoCount) say(pieces[index].name + "が入りました。");
+      if (complete) finish();
+    }
+    function burst(index, autoCount) {
+      if (calm.matches || autoCount > 64 && autoCount % 3) return;
+      const [x, y, w, h] = focusOf(pieces[index]);
+      const spark = document.createElement("i");
+      spark.className = "place-burst";
+      spark.style.left = (x + w/2) * camera.scale + camera.x + "px";
+      spark.style.top = (y + h/2) * camera.scale + camera.y + "px";
+      spark.innerHTML = Array.from({length: 10}, (_, i) =>
+        `<b style="--a:${i * 36 + 10}deg;--d:${44 + i % 3 * 5}px"></b>`).join("");
+      spark.onanimationend = event => { if (event.target === spark) spark.remove(); };
+      map.append(spark);
+    }
+
+    // ---- The automatic mode: a tap places the piece for 30 seconds, holding goes on
+    function setAuto(value) {
+      auto = value;
+      const button = el("auto-mode");
+      button.setAttribute("aria-pressed", String(auto));
+      button.textContent = auto ? "自動 ON" : "自動";
+      el("piece-hint").hidden = auto;
+      screen.classList.toggle("auto", auto);
+      if (auto) {
+        select(null);
+        status.classList.add("faded");
+      } else if (saving) saveNow();
+    }
+    // After clearing there is nothing left to place, only the result to look at.
+    function setComplete(value) {
+      el("auto-mode").hidden = el("piece-hint").hidden = value;
+      el("show-result").hidden = !value;
+    }
+    const autoText = '自動をONにしました。<br>トレイをタップすると、ピースがはまります。<br><em>長押し</em>すると、続けてはまります。'
+      + '<br>（1ピースごとに +30秒）';
+    function turnAutoOn() {
+      setAuto(true);
+      sound.speak("自動モードを オンにしました。");
+      openPanel("auto-panel", `<p>${autoText}</p><div class="play-buttons">
+        <button type="button" class="primary" id="auto-ok">OK</button></div>`, "自動モード");
+      click("auto-ok", closePanel);
+    }
+    click("auto-mode", () => auto ? setAuto(false) : turnAutoOn());
+    let penaltyShown = 0;
+    function placeAutomatically(index, count) {
+      if (placed.has(index)) return;
+      const from = buttons[index].querySelector("svg")?.getBoundingClientRect();
+      autoUsed = true;
+      elapsed += autoPenaltyMs;
+      const now = performance.now();
+      if (now - penaltyShown > 220) {
+        penaltyShown = now;
+        const note = document.createElement("i");
+        note.className = "time-penalty";
+        note.textContent = "+30秒";
+        note.onanimationend = () => note.remove();
+        head.append(note);
+      }
+      if (from) fly(index, from);
+      place(index, count);
+      renderTime();
+    }
+    function fly(index, from) {
+      if (calm.matches || !from.width) return;
+      const [x, y, w, h] = focusOf(pieces[index]);
+      const a = toScreen(x, y), b = toScreen(x + w, y + h);
+      const flying = buttons[index].querySelector("svg").cloneNode(true);
+      flying.setAttribute("class", "piece-flying");
+      flying.style.setProperty("--piece-color", colors[index % colors.length]);
+      Object.assign(flying.style, {left: a.x + "px", top: a.y + "px", width: b.x - a.x + "px", height: b.y - a.y + "px"});
+      screen.append(flying);
+      const zoom = Math.min(from.width / (b.x - a.x), from.height / (b.y - a.y));
+      const dx = from.left + from.width/2 - (a.x + b.x)/2, dy = from.top + from.height/2 - (a.y + b.y)/2;
+      flying.animate([{transform: `translate(${dx}px,${dy}px) scale(${zoom})`}, {transform: "none"}],
+        {duration: 110, easing: "ease-out"}).onfinish = () => flying.remove();
+    }
+    function holdTray(drag) {
+      let last = performance.now();
+      const next = now => {
+        if (trayPointer !== drag || !auto || drag.scrolling) return;
+        const {wait} = autoSteps.find(({from}) => drag.count >= from);
+        if (now - last >= wait) {
+          const rect = tray.getBoundingClientRect(), x = drag.toX, y = drag.toY;
+          if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+            last = now;
+            // The tray closes up, so the next piece slides under the finger.
+            const button = document.elementFromPoint(x, y)?.closest("button[data-piece]") || firstLeft();
+            if (button) placeAutomatically(Number(button.dataset.piece), ++drag.count);
+          }
+        }
+        if (placed.size < pieces.length) requestAnimationFrame(next);
+      };
+      requestAnimationFrame(next);
+    }
+
+    // ---- Clearing
+    function finish() {
+      stopTime();
+      saveNow();
+      game.dataset.state = "complete";
+      setAuto(false);
+      setComplete(true);
+      cancelDrag();
+      fitMap();
+      sound.stopBgm(.15);
+      sound.clear();
+      setTimeout(() => { if (!signal.aborted) sound.speak("完成しました！", 1.05); }, 550);
+      say("完成！ " + pieces.length + "ピースの地図がそろいました。");
+      track("_complete");
+      confetti();
+      setTimeout(() => { if (!signal.aborted && placed.size === pieces.length) showClear(); }, calm.matches ? 0 : 1500);
+    }
+    function confetti() {
+      if (calm.matches) return;
+      const party = document.createElement("div");
+      party.className = "confetti";
+      party.innerHTML = Array.from({length: 44}, (_, i) =>
+        `<i style="left:${Math.random() * 100}%;--c:${colors[i % colors.length]};--s:${.8 + Math.random() * .7};--t:${Math.random() * .7}s;--x:${Math.random() * 120 - 60}px"></i>`).join("");
+      screen.append(party);
+      setTimeout(() => party.remove(), 4000);
+    }
+    function showClear() {
+      const card = openPanel("puzzle-clear", `<p class="clear-title">クリア！🎉</p>
+        <p id="clear-time"></p>
+        <div class="play-buttons"><button type="button" class="primary" id="again">もう一度</button>
+          <button type="button" id="see-map">地図を見る</button>
+          <button type="button" id="clear-close">ページにもどる</button></div>`, "クリア");
+      el("clear-time").textContent = "タイム " + clockText(elapsed) + (autoUsed ? "（自動モード使用）" : "");
+      const promo = document.getElementById("clear-promo");
+      if (promo) card.firstElementChild.append(promo.content.cloneNode(true));
+      click("again", () => { closePanel(); reset(); });
+      click("see-map", closePanel);
+      click("clear-close", leave);
+    }
+    function reset() {
+      setAuto(false);
+      setComplete(false);
+      cancelDrag();
+      clearTimeout(saving);
+      saving = 0;
+      placed.clear();
+      stopTime();
+      elapsed = 0;
+      autoUsed = false;
+      panelTime = false;
+      forget();
+      renderTime();
+      select(null);
+      stopTime();
+      elapsed = 0;
+      spoken = null;
+      shapes = drawPieces(layer, pieces, placed);
+      labels.clear();
+      names.replaceChildren();
+      dealTray();
+      renderProgress();
+      fitMap();
+      game.dataset.state = "playing";
+      mode = "restart";
+      track("_start");
+      renderTime();
+      sound.startBgm();
+      say("ピースを地図へドラッグしよう");
+    }
+
+    click("show-result", showClear);
+
+    // ---- The menu
+    const soundButton = el("puzzle-sound");
+    function renderSound() {
+      soundButton.textContent = sound.settings.muted ? "🔇" : "🔊";
+      soundButton.setAttribute("aria-pressed", String(!sound.settings.muted));
+    }
+    soundButton.onclick = () => {
+      sound.set("muted", !sound.settings.muted);
+      renderSound();
+      sound.chime(1);
+    };
+    click("game-menu", () => {
+      const card = openPanel("menu-panel", `<p class="play-title">メニュー</p>
+        <fieldset><legend>音</legend>
+          <label><input type="checkbox" data-sound="bgm"> BGM</label>
+          <label><input type="checkbox" data-sound="effects"> 効果音</label>
+          <label><input type="checkbox" data-sound="voice"> よみあげ</label></fieldset>
+        <details><summary>遊び方</summary><p>トレイからピースを選び、同じ形の場所へドラッグします。ピースをタップしてから、地図をタップしても置けます。</p>
+          <p>地図は2本指（パソコンではホイール）で拡大できます。拡大すると、小さなピースも置きやすくなります。</p>
+          <p>「自動」をONにすると、タップだけでピースがはまります（1ピースごとに +30秒）。途中でやめても、次は続きから遊べます。</p></details>
+        <div class="play-buttons"><button type="button" class="primary" id="menu-close">つづける</button>
+          <button type="button" id="game-reset">最初からやり直す</button></div>
+        <p class="credit">BGM：<a href="https://music.storyinvention.com/" target="_blank" rel="noopener">もみじばミュージック</a></p>`, "メニュー");
+      for (const box of card.querySelectorAll("[data-sound]")) {
+        const name = box.dataset.sound;
+        box.checked = sound.settings[name] && !sound.settings.muted;
+        box.onchange = () => {
+          // Choosing a sound while everything is muted brings back that sound only.
+          if (sound.settings.muted) {
+            for (const other of card.querySelectorAll("[data-sound]")) sound.set(other.dataset.sound, other.checked);
+            sound.set("muted", false);
+          } else sound.set(name, box.checked);
+          renderSound();
+          if (name === "effects") sound.chime(1);
+          if (name === "voice") sound.speak("よみあげを オンにしました。");
+        };
+      }
+      click("menu-close", closePanel);
+      click("game-reset", () => {
+        if (!placed.size) { closePanel(); reset(); return; }
+        const time = panelTime;
+        openPanel("reset-panel", `<p>このコースを最初から遊びますか？</p><div class="play-buttons">
+          <button type="button" class="primary" id="reset-no">つづける</button>
+          <button type="button" id="reset-yes">最初から遊ぶ</button></div>`, "やり直しの確認");
+        panelTime = time;
+        click("reset-no", closePanel);
+        click("reset-yes", () => { closePanel(); reset(); });
+      });
+    });
+
+    // ---- Fingers and the mouse on the map
+    // A tap places the selected shape, one finger pans and two fingers zoom.
     function placeAt(clientX, clientY) {
       if (selected === null) return;
-      if (!board.contains(document.elementFromPoint(clientX, clientY))) return;
-      const point = new DOMPoint(clientX,clientY).matrixTransform(board.getScreenCTM().inverse());
-      const index = selected;
-      if (!shapes[index].isPointInFill(point)) {
-        status.textContent = "もう少し！ " + pieces[index].name + "と同じ形を探しましょう。";
-        return;
-      }
-      place(index);
+      if (shapes[selected].isPointInFill(toMap(clientX, clientY))) place(selected);
+      else say("もう少し！ " + pieces[selected].name + "と同じ形を探しましょう。");
     }
-    function place(index) {
-      if (placed.has(index)) return;
-      clearHint();
-      placed.add(index);
-      saveTime();
-      sound(620, .08);
-      sound(880, .12, .055);
-      if (placed.size === pieces.length) sound(1180, .18, .14);
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(Array.from(placed, i => [i, pieces[i].name])));
-      } catch { /* Gameplay also works without persistence. */ }
-      shapes[index].classList.add("solved");
-      const next = pieces.findIndex((_, i) => !placed.has(i));
-      const remainingOnPage = Array.from(tray.children).some(b => !placed.has(Number(b.dataset.piece)));
-      goToPage(remainingOnPage || next < 0 ? page : Math.floor(next/pageSize));
-      status.textContent = pieces[index].name + "が入りました。次のピースを選んでください。";
-      updateProgress();
-      if (placed.size === pieces.length) track("municipal_puzzle_complete", mode);
-    }
-    // A tap places the selected shape, one finger pans and two fingers zoom.
     function boardFingers() {
       const [a, b = a] = boardPointers.values();
-      return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, spread:a === b ? 1 : Math.max(20, Math.hypot(a.x-b.x, a.y-b.y))};
+      return {x: (a.x+b.x)/2, y: (a.y+b.y)/2, spread: a === b ? 1 : Math.max(20, Math.hypot(a.x-b.x, a.y-b.y))};
     }
     // Start again from the current view whenever a finger is added or lifted.
     function beginBoardGesture() {
       if (!boardPointers.size) { boardGesture = null; return; }
-      const transform = board.getScreenCTM();
-      boardGesture = {...boardFingers(), view:[...view], scale:transform.a,
-        left:transform.e + view[0]*transform.a, top:transform.f + view[1]*transform.a,
-        moved:boardPointers.size > 1 || Boolean(boardGesture?.moved)};
+      const rect = board.getBoundingClientRect();
+      boardGesture = {...boardFingers(), camera: {...camera}, left: rect.left, top: rect.top,
+        moved: boardPointers.size > 1 || Boolean(boardGesture?.moved)};
     }
     board.onpointerdown = event => {
       if (event.isPrimary) { boardPointers.clear(); boardGesture = null; }  // a new first finger
       if (boardPointers.size > 1 || trayPointer || event.button !== 0) return;
-      boardPointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+      boardPointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
       board.setPointerCapture(event.pointerId);
       beginBoardGesture();
     };
     board.onpointermove = event => {
       if (!boardPointers.has(event.pointerId)) return;
-      boardPointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+      boardPointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
       const from = boardGesture, to = boardFingers();
       if (!from.moved && Math.hypot(to.x-from.x, to.y-from.y) < 5) return;
       from.moved = true;
-      const fraction = limitZoom(from.view[2] / world[2] * from.spread / to.spread);
-      const scale = from.scale * from.view[2] / (world[2] * fraction);
+      const scale = Math.min(fit.scale * 65536, Math.max(fit.scale, from.camera.scale * to.spread / from.spread));
+      const ratio = scale / from.camera.scale;
       // The place between the fingers stays between them.
-      view = [from.view[0] + (from.x-from.left)/from.scale - (to.x-from.left)/scale,
-        from.view[1] + (from.y-from.top)/from.scale - (to.y-from.top)/scale,
-        world[2]*fraction, world[3]*fraction];
+      camera = {scale, x: to.x - from.left - (from.x - from.left - from.camera.x) * ratio,
+        y: to.y - from.top - (from.y - from.top - from.camera.y) * ratio};
+      assisted = false;
       drawView();
     };
     board.onpointerup = event => {
@@ -444,10 +790,8 @@
     board.onpointercancel = board.onlostpointercapture = event => {
       if (boardPointers.delete(event.pointerId)) beginBoardGesture();
     };
-    function clearKeyboard() {
-      if (keyboardTarget !== null) shapes[keyboardTarget].classList.remove("keyboard-target");
-      keyboardTarget = null;
-    }
+
+    // ---- The keyboard
     function chooseSlot(step) {
       if (selected === null) return;
       let index = keyboardTarget ?? -1;
@@ -455,17 +799,27 @@
       do { index = (index + step + pieces.length) % pieces.length; } while (placed.has(index));
       keyboardTarget = index;
       shapes[index].classList.add("keyboard-target");
-      status.textContent = pieces[selected].name + "の置き場所：" + pieces[index].name + "。Enterで決定";
-      const [x, y, w, h] = pieces[index].focusBox || pieces[index].box;
-      if (x < view[0] || y < view[1] || x + w > view[0] + view[2] || y + h > view[1] + view[3]) {
-        zoom(Math.max(1, w * 2 / view[2], h * 2 / view[3]), x + w / 2, y + h / 2);
+      say(pieces[selected].name + "の置き場所：" + pieces[index].name + "。Enterで決定");
+      const [x, y, w, h] = focusOf(pieces[index]), s = camera.scale;
+      const left = x*s + camera.x, top = y*s + camera.y;
+      if (left < 0 || top < 0 || left + w*s > size[0] || top + h*s > size[1]) {
+        const scale = Math.min(s, size[0] / w / 2, size[1] / h / 2);
+        camera = {scale, x: size[0]/2 - (x + w/2)*scale, y: size[1]/2 - (y + h/2)*scale};
+        drawView();
       }
     }
-    tray.onkeydown = event => {
+    // A pointer is handled below. This is the keyboard and assistive technology.
+    tray.onclick = event => {
       const button = event.target.closest("button[data-piece]");
-      if (!button || button.disabled || !["Enter", " "].includes(event.key)) return;
-      event.preventDefault();
-      select(Number(button.dataset.piece));
+      if (!button || event.detail) return;
+      const index = Number(button.dataset.piece);
+      if (auto) {
+        placeAutomatically(index, 1);
+        firstLeft()?.focus();
+        return;
+      }
+      tapPiece(index);
+      if (button !== document.activeElement) return;
       chooseSlot(1);
       board.focus();
     };
@@ -474,37 +828,36 @@
         event.preventDefault();
         if (event.key === "Escape") {
           clearKeyboard();
-          tray.querySelector('[aria-pressed="true"]')?.focus();
+          buttons[selected].focus();
         } else if (event.key.startsWith("Arrow")) {
           chooseSlot(event.key === "ArrowLeft" ? -1 : 1);
         } else if (keyboardTarget === null) {
           chooseSlot(1);
         } else if (keyboardTarget === selected) {
           place(selected);
-          (tray.querySelector("button:enabled") || el("game-reset")).focus();
+          firstLeft()?.focus();
         } else {
-          status.textContent = "もう少し！ 左右キーで別の場所を選んでください。";
+          say("もう少し！ 左右キーで別の場所を選んでください。");
         }
         return;
       }
-      const step = 0.15;
-      switch (event.key) {
-        case "ArrowLeft": view[0] -= step*view[2]; break;
-        case "ArrowRight": view[0] += step*view[2]; break;
-        case "ArrowUp": view[1] -= step*view[3]; break;
-        case "ArrowDown": view[1] += step*view[3]; break;
-        default: return;
-      }
+      const pan = {ArrowLeft: ["x", 0, 1], ArrowRight: ["x", 0, -1], ArrowUp: ["y", 1, 1], ArrowDown: ["y", 1, -1]}[event.key];
+      if (!pan) return;
       event.preventDefault();
+      camera[pan[0]] += pan[2] * size[pan[1]] * .15;
       drawView();
     };
+    on(document, "keydown", event => {
+      if (event.key === "Escape" && panel && panel.id !== "puzzle-clear") closePanel();
+    });
 
+    // ---- Dragging a piece out of the tray
     // How far from its place a piece still snaps in. As in the app this is a distance on the
     // map, so zooming in makes it easier: a share of the way to the nearest neighbour, with a
     // minimum for crowded courses. The web zooms in much further than the app, so the cap
     // stops a piece from snapping in from well beyond the slots around it.
-    const centers = pieces.map(({focusBox, box: own}) => {
-      const [x, y, w, h] = focusBox || own;
+    const centers = pieces.map(piece => {
+      const [x, y, w, h] = focusOf(piece);
       return [x + w/2, y + h/2];
     });
     const neighbors = centers.map(([x, y], i) => {
@@ -513,46 +866,26 @@
       return Math.sqrt(nearest);
     });
     const typicalNeighbor = [...neighbors].sort((a, b) => a - b)[pieces.length >> 1];
-    function snapDistance(index, scale, touch) {
-      const [, , w, h] = pieces[index].focusBox || pieces[index].box;
-      const wholeMapScale = scale * view[2] / world[2];
-      const minimum = Math.min(32 * Math.sqrt(20 / pieces.length) / wholeMapScale, typicalNeighbor * 1.5);
+    function snapDistance(index, touch) {
+      const [, , w, h] = focusOf(pieces[index]), scale = camera.scale;
+      const minimum = Math.min(32 * Math.sqrt(20 / pieces.length) / fit.scale, typicalNeighbor * 1.5);
       const near = pieces.length > 1 ? Math.max(neighbors[index] * .35, minimum) * scale : 0;
       return Math.max(near, touch ? 12 : 4, Math.min(26, Math.min(w, h) * scale * .32));
     }
-
     function anchorAt(thumbnail, piece, event) {
-      const [x, y, w, h] = piece.focusBox || piece.box;
-      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(thumbnail.getScreenCTM().inverse());
-      if (event.pointerType !== "touch" && point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h) return point;
+      const [x, y, w, h] = focusOf(piece);
+      if (thumbnail && !event.touch) {
+        const point = new DOMPoint(event.x, event.y).matrixTransform(thumbnail.getScreenCTM().inverse());
+        if (point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h) return point;
+      }
       return new DOMPoint(x + w / 2, y + h / 2);
-    }
-    // While a finger carries a piece, the map also covers the controls and the tray
-    // below it. What was already visible keeps its scale and position.
-    function growBoard() {
-      const rect = board.getBoundingClientRect(), transform = board.getScreenCTM();
-      const height = Math.max(rect.height, innerHeight - rect.top - 6);
-      const frame = board.parentElement, border = board.clientLeft || 1, scale = transform.a;
-      frame.style.height = rect.height + "px";
-      frame.style.setProperty("--grown", height - rect.height + "px");
-      frame.classList.add("grown");
-      board.style.height = height + "px";
-      board.setAttribute("viewBox", [(rect.left + border - transform.e) / scale, (rect.top + border - transform.f) / scale,
-        (rect.width - 2*border) / scale, (height - 2*border) / scale].join(" "));
-    }
-    function restoreBoard() {
-      const frame = board.parentElement;
-      if (!frame.classList.contains("grown")) return;
-      frame.classList.remove("grown");
-      frame.style.height = board.style.height = "";
-      drawView();
     }
     function beginDrag(drag) {
       select(drag.index);
       const piece = pieces[drag.index];
-      const layer = document.createElement("div");
-      layer.className = "piece-drag-layer";
-      layer.setAttribute("aria-hidden", "true");
+      const holder = document.createElement("div");
+      holder.className = "piece-drag-layer";
+      holder.setAttribute("aria-hidden", "true");
       const ghost = document.createElementNS(svgNS, "svg");
       ghost.id = "piece-ghost";
       ghost.dataset.piece = drag.index;
@@ -562,17 +895,17 @@
       path.setAttribute("fill-rule", "evenodd");
       path.setAttribute("vector-effect", "non-scaling-stroke");
       ghost.append(path);
-      layer.append(ghost);
-      document.body.append(layer);
-      drag.layer = layer;
-      drag.ghost = ghost;
+      holder.append(ghost);
+      screen.append(holder);
+      Object.assign(drag, {holder, ghost});
       drag.button.classList.add("held");
-      sound(300, .06);
+      sound.pick();
+      if (drag.touch && sound.settings.effects && !sound.settings.muted) navigator.vibrate?.(30);
       moveGhost(drag);
     }
     function moveGhost(drag) {
       const [x, y, w, h] = pieces[drag.index].box;
-      const scale = board.getScreenCTM().a;
+      const scale = camera.scale;
       // Translate all islands by the same amount as the grabbed point. Crop the
       // SVG viewport to the visible screen at high zoom, never its map scale.
       const originX = drag.toX - (drag.anchor.x - x) * scale;
@@ -591,10 +924,32 @@
       trayPointer = null;
       if (!drag) return;
       clearTimeout(drag.hold);
-      drag.layer?.remove();
-      restoreBoard();
+      drag.holder?.remove();
+      screen.classList.remove("carrying");
       drag.button?.classList.remove("held");
-      if (drag.owner.hasPointerCapture(drag.id)) drag.owner.releasePointerCapture(drag.id);
+      if (tray.hasPointerCapture(drag.id)) tray.releasePointerCapture(drag.id);
+    }
+    // While a piece rests near the edge of an enlarged map, the map moves on. As in the app.
+    function scrollEdges(drag) {
+      let last = performance.now(), waited = 0, armed = false;
+      const step = now => {
+        if (trayPointer !== drag) return;
+        const seconds = Math.min(.05, (now - last) / 1000), rect = board.getBoundingClientRect();
+        last = now;
+        const zone = Math.min(rect.width, rect.height) * .07, x = drag.toX, y = drag.toY - drag.lift;
+        // The finger, not the piece above it, reaches the lower edge.
+        const depth = Math.min(1, Math.max(0, 1 - Math.min(x - rect.left, rect.right - x, y - rect.top, rect.bottom - drag.toY) / zone));
+        if (!depth) armed = true;
+        waited = depth && armed && camera.scale > fit.scale * 1.02 ? waited + seconds : 0;
+        if (waited > .2) {
+          const dx = x - rect.left - rect.width/2, dy = drag.toY - rect.top - rect.height/2, length = Math.hypot(dx, dy) || 1;
+          camera.x -= dx / length * depth * 480 * seconds;
+          camera.y -= dy / length * depth * 480 * seconds;
+          drawView();
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     }
     // Fingers scroll the tray from here, not through the browser. Safari on an iPhone
     // otherwise takes a diagonal drag for scrolling and drops the piece just picked up.
@@ -602,47 +957,48 @@
       cancelAnimationFrame(trayGlide);
     }
     function scrollTray(drag, time) {
-      const x = drag.scrollFrom + drag.x - drag.toX, elapsed = time - drag.time;
-      if (elapsed > 0) drag.speed = (drag.speed + (x - drag.scrollTo) / elapsed) / 2;
-      drag.scrollTo = x;
+      const to = drag.scrollFrom + (wide.matches ? drag.y - drag.toY : drag.x - drag.toX), passed = time - drag.time;
+      if (passed > 0) drag.speed = (drag.speed + (to - drag.scrollTo) / passed) / 2;
+      drag.scrollTo = to;
       drag.time = time;
-      tray.scrollLeft = x;
+      tray[scrollSide()] = to;
     }
     function glideTray(speed) {
-      let last = performance.now(), x = tray.scrollLeft;
+      const side = scrollSide();
+      let last = performance.now(), at = tray[side];
       const step = now => {
         // Stop at either end, or when anything else scrolls the tray.
-        if (Math.abs(speed) < .02 || Math.abs(tray.scrollLeft - x) > 1) return;
-        const elapsed = Math.min(50, Math.max(0, now - last));
+        if (signal.aborted || Math.abs(speed) < .02 || Math.abs(tray[side] - at) > 1) return;
+        const passed = Math.min(50, Math.max(0, now - last));
         last = now;
-        x += speed * elapsed;
-        speed *= .94 ** (elapsed * .06);
-        tray.scrollLeft = x;
+        at += speed * passed;
+        speed *= .94 ** (passed * .06);
+        tray[side] = at;
         trayGlide = requestAnimationFrame(step);
       };
       trayGlide = requestAnimationFrame(step);
     }
     function fits(drag) {
-      const x = drag.toX, y = drag.toY - drag.lift;
-      const rect = board.getBoundingClientRect(), transform = board.getScreenCTM();
+      const x = drag.toX, y = drag.toY - drag.lift, rect = board.getBoundingClientRect();
       if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return false;
-      const target = drag.anchor.matrixTransform(transform);
-      return Math.hypot(x-target.x, y-target.y) <= snapDistance(drag.index, transform.a, drag.touch);
+      const target = drag.anchor.matrixTransform(layer.getScreenCTM());
+      return Math.hypot(x-target.x, y-target.y) <= snapDistance(drag.index, drag.touch);
     }
     tray.onpointerdown = event => {
       const button = event.target.closest("button[data-piece]");
-      const touch = event.pointerType === "touch";
-      if ((!button && !touch) || button?.disabled || event.button !== 0 || !event.isPrimary || trayPointer || boardPointers.size) return;
+      const touch = event.pointerType !== "mouse";
+      if ((!button && !touch) || event.button !== 0 || !event.isPrimary || trayPointer || boardPointers.size) return;
       stopTrayGlide();
-      const owner = button || tray;
-      trayGesture = event.pointerType;
-      const drag = trayPointer = {button, owner, touch, id:event.pointerId, moved:false,
-        x:event.clientX, y:event.clientY, toX:event.clientX, toY:event.clientY, lift:touch ? fingerLift : 0,
-        scrollFrom:tray.scrollLeft, scrollTo:tray.scrollLeft, speed:0, time:event.timeStamp};
-      owner.setPointerCapture(event.pointerId);
+      const drag = trayPointer = {button, touch, id: event.pointerId, moved: false, count: 0,
+        x: event.clientX, y: event.clientY, toX: event.clientX, toY: event.clientY,
+        lift: event.pointerType === "touch" ? fingerLift : 0,
+        scrollFrom: tray[scrollSide()], scrollTo: tray[scrollSide()], speed: 0, time: event.timeStamp};
+      // The tray, not the piece: a placed piece disappears from under the finger.
+      tray.setPointerCapture(event.pointerId);
       if (!button) return;
       drag.index = Number(button.dataset.piece);
-      drag.anchor = anchorAt(button.querySelector("svg"), pieces[drag.index], event);
+      if (auto) { holdTray(drag); return; }
+      drag.anchor = anchorAt(button.querySelector("svg"), pieces[drag.index], {touch, x: event.clientX, y: event.clientY});
       // After a short hold the piece follows the finger in every direction.
       if (touch) drag.hold = setTimeout(() => beginDrag(drag), holdMs);
     };
@@ -651,17 +1007,21 @@
       if (drag?.id !== event.pointerId) return;
       drag.toX = event.clientX;
       drag.toY = event.clientY;
+      if (drag.count) return;  // the automatic mode is placing pieces
       if (!drag.moved) {
         const dx = Math.abs(drag.toX - drag.x), dy = Math.abs(drag.toY - drag.y);
         if (drag.touch ? Math.hypot(dx, dy) < 8 : Math.max(dx, dy) < 3) return;
+        if (auto && !drag.touch) return;
         clearTimeout(drag.hold);
         drag.moved = true;
-        trayGesture = "drag";
-        // A mostly sideways swipe scrolls the tray, unless the piece is already held.
-        drag.scrolling = drag.touch && !drag.ghost && (!drag.button || dx >= dy * 1.5);
+        // A swipe along the tray scrolls it, unless the piece is already held.
+        const [along, across] = wide.matches ? [dy, dx] : [dx, dy];
+        drag.scrolling = drag.touch && !drag.ghost && (auto || !drag.button || along >= across * 1.5);
         if (!drag.scrolling) {
           if (!drag.ghost) beginDrag(drag);
-          if (drag.touch) growBoard();
+          // The map also covers the tray while a finger carries a piece over it.
+          if (drag.touch) screen.classList.add("carrying");
+          scrollEdges(drag);
         }
       }
       if (drag.scrolling) scrollTray(drag, event.timeStamp);
@@ -674,43 +1034,96 @@
       drag.toY = event.clientY;
       const fit = drag.ghost && drag.moved && fits(drag);
       cancelDrag();
+      if (drag.count) return;
       if (drag.scrolling) {
         // Resting before lifting the finger stops the tray where it is.
         if (event.timeStamp - drag.time < 80) glideTray(drag.speed);
-      } else if (fit) place(drag.index);
-      else if (drag.moved) status.textContent = pieces[drag.index].name + "をもう一度ドラッグしてみましょう。";
+      } else if (fit) {
+        if (drag.touch && sound.settings.effects && !sound.settings.muted) navigator.vibrate?.(50);
+        place(drag.index);
+      } else if (drag.moved) say(pieces[drag.index].name + "をもう一度ドラッグしてみましょう。");
+      else if (drag.button) auto ? placeAutomatically(drag.index, 1) : tapPiece(drag.index);
     };
     tray.onpointercancel = tray.onlostpointercapture = event => {
       if (trayPointer?.id === event.pointerId) cancelDrag();
     };
-    tray.oncontextmenu = event => { if (trayPointer) event.preventDefault(); };
-    window.addEventListener("blur", cancelDrag);
+    on(tray, "wheel", event => {
+      // An ordinary mouse wheel moves the horizontal tray as well.
+      if (wide.matches || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      tray.scrollLeft += event.deltaMode === 1 ? event.deltaY * 40 : event.deltaY;
+    }, {passive: false});
+    on(screen, "contextmenu", event => event.preventDefault());
+    on(window, "blur", cancelDrag);
+    // Safari would start its own gestures here: back at the left edge, zoom on a double tap.
+    for (const part of [board, tray]) {
+      on(part, "touchstart", event => { if (event.cancelable) event.preventDefault(); }, {passive: false});
+    }
 
-    el("game-reset").onclick = () => { resetPanel.hidden = false; el("reset-no").focus(); };
-    el("reset-no").onclick = () => { resetPanel.hidden = true; el("game-reset").focus(); };
-    el("reset-yes").onclick = () => {
-      resetPanel.hidden = true;
+    // ---- Leaving. The browser's back button closes the game, not the page.
+    function close() {
+      if (signal.aborted) return;
       cancelDrag();
-      placed.clear();
+      stopTrayGlide();
       stopTime();
-      elapsed = 0;
-      pausedByVisibility = false;
-      renderTime();
-      saveTime();
-      try { localStorage.removeItem(storageKey); } catch { /* optional */ }
-      shapes.forEach(path => path.classList.remove("solved"));
-      fitMap();
-      goToPage(0);
-      updateProgress();
-      mode = "restart";
-      track("municipal_puzzle_start", mode);
-      el("game-reset").focus();
-    };
-    drawView();
-    const first = pieces.findIndex((_, i) => !placed.has(i));
-    goToPage(first < 0 ? 0 : Math.floor(first/pageSize));
-    updateProgress();
-    showPlayArea();
-    if (placed.size < pieces.length) track("municipal_puzzle_start", mode);
+      saveNow();
+      closing.abort();
+      clearTimeout(statusTimer);
+      sound.stopBgm();
+      sound.quiet();
+      visible.disconnect();
+      resized.disconnect();
+      screen.remove();
+      outside.forEach(element => { element.inert = false; });
+      document.documentElement.classList.remove("puzzle-open");
+      if (viewport) viewport.content = viewportContent;
+      game.dataset.state = "idle";
+      showEntry({pieces, box});
+      start.focus({preventScroll: true});
+    }
+    function leave() {
+      if (history.state?.puzzle) history.back();
+      else close();
+    }
+    click("game-close", leave);
+    on(window, "popstate", close);
+    try {
+      if (!history.state?.puzzle) history.pushState({puzzle: true}, "");
+    } catch { /* The button in the game still works. */ }
+
+    // Keep the same place in the middle when the window or the phone turns.
+    const resized = new ResizeObserver(() => {
+      if (screen.classList.contains("carrying")) return;
+      const [width, height] = [board.clientWidth, board.clientHeight];
+      if (!width || !height || (width === size[0] && height === size[1])) return;
+      const zoom = camera.scale / fit.scale;
+      const x = (size[0]/2 - camera.x) / camera.scale, y = (size[1]/2 - camera.y) / camera.scale;
+      measure();
+      camera = zoom > 1.0001 ? {scale: fit.scale * zoom, x: size[0]/2 - x * fit.scale * zoom,
+        y: size[1]/2 - y * fit.scale * zoom} : {...fit};
+      drawView();
+    });
+
+    measure();
+    fitMap();
+    resized.observe(board);
+    dealTray();
+    placed.forEach(addLabel);
+    renderSound();
+    renderProgress();
+    renderTime();
+    game.dataset.state = "playing";
+    sound.startBgm();
+    track("_start");
+    board.focus({preventScroll: true});
+    say("ピースを地図へドラッグしよう");
+    if (!placed.size && pieces.length >= manyPieces) {
+      openPanel("many-panel", `<p>このパズルは ${pieces.length.toLocaleString()} ピース。むずかしいよ！</p>
+        <p>「自動モード」を使うと、タップだけで完成できます。<br>（1ピースごとに +30秒）</p><div class="play-buttons">
+        <button type="button" class="primary" id="many-manual">このまま始める</button>
+        <button type="button" id="many-auto">自動ONで始める</button></div>`, "むずかしいパズル");
+      click("many-manual", () => { closePanel(); sound.speak("スタート！", 1.2); });
+      click("many-auto", turnAutoOn);
+    } else sound.speak("スタート！", 1.2);
   }
 })();
