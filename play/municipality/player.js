@@ -5,6 +5,9 @@
 
   const svgNS = "http://www.w3.org/2000/svg";
   const pageSize = 12;
+  // Same feel as the app: a finger holds the piece below it, a mouse holds it directly.
+  const fingerLift = 72;
+  const holdMs = 200;
   const colors = ["#4dabf7", "#ea705f", "#159d84", "#e29b24", "#8b6bce", "#d674a6",
                   "#56a546", "#5287bf", "#d08751", "#3aa7b4", "#bf705f", "#8975b3"];
   // The finished outline is visible before the game starts, in the same frame as the game.
@@ -45,7 +48,6 @@
   function drawPieces(board, pieces, placed) {
     const shapes = pieces.map((piece, index) => {
       const path = document.createElementNS(svgNS, "path");
-      path.id = "municipal-piece-" + index;
       path.dataset.slot = index;
       path.style.setProperty("--piece-color", colors[index % colors.length]);
       path.setAttribute("fill-rule", "evenodd");
@@ -109,7 +111,7 @@
         <div class="tray-pages"><button type="button" id="tray-prev" aria-label="前のピース一覧">‹</button>
         <span id="tray-page"></span><button type="button" id="tray-next" aria-label="次のピース一覧">›</button></div></div>
       <div id="piece-tray" aria-label="ピースのトレイ"></div>
-      <p id="puzzle-help" class="map-instructions">トレイを横に送ってピースを探し、上の地図へドラッグ。タップでも置けます。キーボードではピースを選んで Enter、左右キーで置く場所を選んで Enter。</p>
+      <p id="puzzle-help" class="map-instructions">トレイを横に送ってピースを探し、上の地図へドラッグ。タップでも置けます。スマホでは2本指で地図を拡大できます。キーボードではピースを選んで Enter、左右キーで置く場所を選んで Enter。</p>
       <div class="reset-panel" hidden><p>このコースを最初から遊びますか？</p>
         <button type="button" id="reset-yes">最初から遊ぶ</button>
         <button type="button" id="reset-no">続ける</button></div>`;
@@ -124,9 +126,11 @@
     let page = 0;
     let selected = null;
     let hinted = null;
-    let boardPointer = null;
+    const boardPointers = new Map();
+    let boardGesture = null;
     let trayPointer = null;
     let trayGesture = null;
+    let trayGlide = 0;
     let keyboardTarget = null;
     let audio = null;
     let muted = false;
@@ -227,8 +231,9 @@
       el("zoom-out").disabled = view[2] >= world[2];
       el("zoom-in").disabled = view[2] <= world[2] / 65536;
     }
+    const limitZoom = fraction => Math.min(1, Math.max(1/65536, fraction));
     function zoom(scale, x = view[0]+view[2]/2, y = view[1]+view[3]/2) {
-      const fraction = Math.min(1, Math.max(1/65536, view[2] / world[2] * scale));
+      const fraction = limitZoom(view[2] / world[2] * scale);
       view = [x-world[2]*fraction/2, y-world[3]*fraction/2, world[2]*fraction, world[3]*fraction];
       drawView();
     }
@@ -272,7 +277,7 @@
 
     function goToPage(nextPage) {
       const scrollLeft = page === nextPage ? tray.scrollLeft : 0;
-      if (assisted) fitMap();
+      stopTrayGlide();
       page = nextPage;
       selected = null;
       clearHint();
@@ -292,9 +297,11 @@
         const thumbnail = document.createElementNS(svgNS, "svg");
         thumbnail.setAttribute("viewBox", (piece.focusBox || piece.box).join(" "));
         thumbnail.setAttribute("aria-hidden", "true");
-        const use = document.createElementNS(svgNS, "use");
-        use.setAttribute("href", "#" + shapes[i].id);
-        thumbnail.append(use);
+        // Safari paints a <use> of the slot in the colour of the empty slot.
+        const shape = document.createElementNS(svgNS, "path");
+        shape.setAttribute("d", piece.d);
+        shape.setAttribute("fill-rule", "evenodd");
+        thumbnail.append(shape);
         const label = document.createElement("span");
         label.textContent = piece.name;
         if (piece.reading && piece.reading !== piece.name) {
@@ -314,8 +321,12 @@
       el("tray-next").disabled = page+1 === totalPages;
       game.querySelector(".tray-pages").hidden = totalPages === 1;
     }
-    el("tray-prev").onclick = () => goToPage(page-1);
-    el("tray-next").onclick = () => goToPage(page+1);
+    function turnPage(step) {
+      if (assisted) fitMap();
+      goToPage(page + step);
+    }
+    el("tray-prev").onclick = () => turnPage(-1);
+    el("tray-next").onclick = () => turnPage(1);
     tray.onclick = event => {
       const button = event.target.closest("button[data-piece]");
       if (!button || button.disabled || (event.detail && trayGesture === "drag")) return;
@@ -390,29 +401,49 @@
       updateProgress();
       if (placed.size === pieces.length) track("municipal_puzzle_complete", mode);
     }
-    // A tap places the selected shape; dragging the map pans instead.
+    // A tap places the selected shape, one finger pans and two fingers zoom.
+    function boardFingers() {
+      const [a, b = a] = boardPointers.values();
+      return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, spread:a === b ? 1 : Math.max(20, Math.hypot(a.x-b.x, a.y-b.y))};
+    }
+    // Start again from the current view whenever a finger is added or lifted.
+    function beginBoardGesture() {
+      if (!boardPointers.size) { boardGesture = null; return; }
+      const transform = board.getScreenCTM();
+      boardGesture = {...boardFingers(), view:[...view], scale:transform.a,
+        left:transform.e + view[0]*transform.a, top:transform.f + view[1]*transform.a,
+        moved:boardPointers.size > 1 || Boolean(boardGesture?.moved)};
+    }
     board.onpointerdown = event => {
-      if (boardPointer || trayPointer || event.button !== 0) return;
-      boardPointer = {id:event.pointerId,x:event.clientX,y:event.clientY,view:[...view],moved:false};
+      if (event.isPrimary) { boardPointers.clear(); boardGesture = null; }  // a new first finger
+      if (boardPointers.size > 1 || trayPointer || event.button !== 0) return;
+      boardPointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
       board.setPointerCapture(event.pointerId);
+      beginBoardGesture();
     };
     board.onpointermove = event => {
-      if (boardPointer?.id !== event.pointerId) return;
-      const dx = event.clientX-boardPointer.x, dy = event.clientY-boardPointer.y;
-      if (!boardPointer.moved && Math.hypot(dx,dy) < 5) return;
-      boardPointer.moved = true;
-      const pxPerUnit = board.getScreenCTM().a;
-      view[0] = boardPointer.view[0] - dx/pxPerUnit;
-      view[1] = boardPointer.view[1] - dy/pxPerUnit;
+      if (!boardPointers.has(event.pointerId)) return;
+      boardPointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+      const from = boardGesture, to = boardFingers();
+      if (!from.moved && Math.hypot(to.x-from.x, to.y-from.y) < 5) return;
+      from.moved = true;
+      const fraction = limitZoom(from.view[2] / world[2] * from.spread / to.spread);
+      const scale = from.scale * from.view[2] / (world[2] * fraction);
+      // The place between the fingers stays between them.
+      view = [from.view[0] + (from.x-from.left)/from.scale - (to.x-from.left)/scale,
+        from.view[1] + (from.y-from.top)/from.scale - (to.y-from.top)/scale,
+        world[2]*fraction, world[3]*fraction];
       drawView();
     };
     board.onpointerup = event => {
-      if (boardPointer?.id !== event.pointerId) return;
-      const tap = !boardPointer.moved;
-      boardPointer = null;
+      if (!boardPointers.delete(event.pointerId)) return;
+      const tap = !boardGesture.moved;
+      beginBoardGesture();
       if (tap) placeAt(event.clientX, event.clientY);
     };
-    board.onpointercancel = () => { boardPointer = null; };
+    board.onpointercancel = board.onlostpointercapture = event => {
+      if (boardPointers.delete(event.pointerId)) beginBoardGesture();
+    };
     function clearKeyboard() {
       if (keyboardTarget !== null) shapes[keyboardTarget].classList.remove("keyboard-target");
       keyboardTarget = null;
@@ -468,11 +499,53 @@
       drawView();
     };
 
+    // How far from its place a piece still snaps in. As in the app this is a distance on the
+    // map, so zooming in makes it easier: a share of the way to the nearest neighbour, with a
+    // minimum for crowded courses. The web zooms in much further than the app, so the cap
+    // stops a piece from snapping in from well beyond the slots around it.
+    const centers = pieces.map(({focusBox, box: own}) => {
+      const [x, y, w, h] = focusBox || own;
+      return [x + w/2, y + h/2];
+    });
+    const neighbors = centers.map(([x, y], i) => {
+      let nearest = Infinity;
+      centers.forEach(([a, b], j) => { if (i !== j) nearest = Math.min(nearest, (a-x)**2 + (b-y)**2); });
+      return Math.sqrt(nearest);
+    });
+    const typicalNeighbor = [...neighbors].sort((a, b) => a - b)[pieces.length >> 1];
+    function snapDistance(index, scale, touch) {
+      const [, , w, h] = pieces[index].focusBox || pieces[index].box;
+      const wholeMapScale = scale * view[2] / world[2];
+      const minimum = Math.min(32 * Math.sqrt(20 / pieces.length) / wholeMapScale, typicalNeighbor * 1.5);
+      const near = pieces.length > 1 ? Math.max(neighbors[index] * .35, minimum) * scale : 0;
+      return Math.max(near, touch ? 12 : 4, Math.min(26, Math.min(w, h) * scale * .32));
+    }
+
     function anchorAt(thumbnail, piece, event) {
       const [x, y, w, h] = piece.focusBox || piece.box;
       const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(thumbnail.getScreenCTM().inverse());
-      if (point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h) return point;
+      if (event.pointerType !== "touch" && point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h) return point;
       return new DOMPoint(x + w / 2, y + h / 2);
+    }
+    // While a finger carries a piece, the map also covers the controls and the tray
+    // below it. What was already visible keeps its scale and position.
+    function growBoard() {
+      const rect = board.getBoundingClientRect(), transform = board.getScreenCTM();
+      const height = Math.max(rect.height, innerHeight - rect.top - 6);
+      const frame = board.parentElement, border = board.clientLeft || 1, scale = transform.a;
+      frame.style.height = rect.height + "px";
+      frame.style.setProperty("--grown", height - rect.height + "px");
+      frame.classList.add("grown");
+      board.style.height = height + "px";
+      board.setAttribute("viewBox", [(rect.left + border - transform.e) / scale, (rect.top + border - transform.f) / scale,
+        (rect.width - 2*border) / scale, (height - 2*border) / scale].join(" "));
+    }
+    function restoreBoard() {
+      const frame = board.parentElement;
+      if (!frame.classList.contains("grown")) return;
+      frame.classList.remove("grown");
+      frame.style.height = board.style.height = "";
+      drawView();
     }
     function beginDrag(drag) {
       select(drag.index);
@@ -495,14 +568,15 @@
       drag.ghost = ghost;
       drag.button.classList.add("held");
       sound(300, .06);
+      moveGhost(drag);
     }
-    function moveGhost(drag, event) {
+    function moveGhost(drag) {
       const [x, y, w, h] = pieces[drag.index].box;
       const scale = board.getScreenCTM().a;
       // Translate all islands by the same amount as the grabbed point. Crop the
       // SVG viewport to the visible screen at high zoom, never its map scale.
-      const originX = event.clientX - (drag.anchor.x - x) * scale;
-      const originY = event.clientY - (drag.anchor.y - y) * scale;
+      const originX = drag.toX - (drag.anchor.x - x) * scale;
+      const originY = drag.toY - drag.lift - (drag.anchor.y - y) * scale;
       const left = Math.max(0, originX - 2), top = Math.max(0, originY - 2);
       const width = Math.max(.01, Math.min(innerWidth, originX + w * scale + 2) - left);
       const height = Math.max(.01, Math.min(innerHeight, originY + h * scale + 2) - top);
@@ -516,53 +590,100 @@
       const drag = trayPointer;
       trayPointer = null;
       if (!drag) return;
+      clearTimeout(drag.hold);
       drag.layer?.remove();
-      drag.button.classList.remove("held");
-      if (drag.button.hasPointerCapture(drag.id)) drag.button.releasePointerCapture(drag.id);
+      restoreBoard();
+      drag.button?.classList.remove("held");
+      if (drag.owner.hasPointerCapture(drag.id)) drag.owner.releasePointerCapture(drag.id);
     }
-    function drop(drag, event) {
-      if (!board.contains(document.elementFromPoint(event.clientX, event.clientY))) return false;
-      const transform = board.getScreenCTM();
+    // Fingers scroll the tray from here, not through the browser. Safari on an iPhone
+    // otherwise takes a diagonal drag for scrolling and drops the piece just picked up.
+    function stopTrayGlide() {
+      cancelAnimationFrame(trayGlide);
+    }
+    function scrollTray(drag, time) {
+      const x = drag.scrollFrom + drag.x - drag.toX, elapsed = time - drag.time;
+      if (elapsed > 0) drag.speed = (drag.speed + (x - drag.scrollTo) / elapsed) / 2;
+      drag.scrollTo = x;
+      drag.time = time;
+      tray.scrollLeft = x;
+    }
+    function glideTray(speed) {
+      let last = performance.now(), x = tray.scrollLeft;
+      const step = now => {
+        // Stop at either end, or when anything else scrolls the tray.
+        if (Math.abs(speed) < .02 || Math.abs(tray.scrollLeft - x) > 1) return;
+        const elapsed = Math.min(50, Math.max(0, now - last));
+        last = now;
+        x += speed * elapsed;
+        speed *= .94 ** (elapsed * .06);
+        tray.scrollLeft = x;
+        trayGlide = requestAnimationFrame(step);
+      };
+      trayGlide = requestAnimationFrame(step);
+    }
+    function fits(drag) {
+      const x = drag.toX, y = drag.toY - drag.lift;
+      const rect = board.getBoundingClientRect(), transform = board.getScreenCTM();
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return false;
       const target = drag.anchor.matrixTransform(transform);
-      const [, , w, h] = pieces[drag.index].focusBox || pieces[drag.index].box;
-      const minimum = event.pointerType === "touch" ? 12 : 4;
-      const tolerance = Math.min(26, Math.max(minimum, Math.min(w, h) * transform.a * .32));
-      if (Math.hypot(event.clientX-target.x, event.clientY-target.y) > tolerance) return false;
-      place(drag.index);
-      return true;
+      return Math.hypot(x-target.x, y-target.y) <= snapDistance(drag.index, transform.a, drag.touch);
     }
     tray.onpointerdown = event => {
       const button = event.target.closest("button[data-piece]");
-      if (!button || button.disabled || event.button !== 0 || !event.isPrimary || trayPointer || boardPointer) return;
-      const index = Number(button.dataset.piece);
+      const touch = event.pointerType === "touch";
+      if ((!button && !touch) || button?.disabled || event.button !== 0 || !event.isPrimary || trayPointer || boardPointers.size) return;
+      stopTrayGlide();
+      const owner = button || tray;
       trayGesture = event.pointerType;
-      trayPointer = {button, index, id:event.pointerId, x:event.clientX, y:event.clientY,
-        anchor:anchorAt(button.querySelector("svg"), pieces[index], event)};
-      button.setPointerCapture(event.pointerId);
+      const drag = trayPointer = {button, owner, touch, id:event.pointerId, moved:false,
+        x:event.clientX, y:event.clientY, toX:event.clientX, toY:event.clientY, lift:touch ? fingerLift : 0,
+        scrollFrom:tray.scrollLeft, scrollTo:tray.scrollLeft, speed:0, time:event.timeStamp};
+      owner.setPointerCapture(event.pointerId);
+      if (!button) return;
+      drag.index = Number(button.dataset.piece);
+      drag.anchor = anchorAt(button.querySelector("svg"), pieces[drag.index], event);
+      // After a short hold the piece follows the finger in every direction.
+      if (touch) drag.hold = setTimeout(() => beginDrag(drag), holdMs);
     };
     tray.onpointermove = event => {
       const drag = trayPointer;
       if (drag?.id !== event.pointerId) return;
-      if (!drag.ghost) {
-        const dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y);
-        if (event.pointerType === "touch" && dx > 8 && dx > dy) { cancelDrag(); return; }
-        if (Math.max(dx, dy) < (event.pointerType === "touch" ? 7 : 3)) return;
+      drag.toX = event.clientX;
+      drag.toY = event.clientY;
+      if (!drag.moved) {
+        const dx = Math.abs(drag.toX - drag.x), dy = Math.abs(drag.toY - drag.y);
+        if (drag.touch ? Math.hypot(dx, dy) < 8 : Math.max(dx, dy) < 3) return;
+        clearTimeout(drag.hold);
+        drag.moved = true;
         trayGesture = "drag";
-        beginDrag(drag);
+        // A mostly sideways swipe scrolls the tray, unless the piece is already held.
+        drag.scrolling = drag.touch && !drag.ghost && (!drag.button || dx >= dy * 1.5);
+        if (!drag.scrolling) {
+          if (!drag.ghost) beginDrag(drag);
+          if (drag.touch) growBoard();
+        }
       }
-      moveGhost(drag, event);
+      if (drag.scrolling) scrollTray(drag, event.timeStamp);
+      else moveGhost(drag);
     };
     tray.onpointerup = event => {
       const drag = trayPointer;
       if (drag?.id !== event.pointerId) return;
+      drag.toX = event.clientX;
+      drag.toY = event.clientY;
+      const fit = drag.ghost && drag.moved && fits(drag);
       cancelDrag();
-      if (drag.ghost && !drop(drag, event)) {
-        status.textContent = pieces[drag.index].name + "をもう一度ドラッグしてみましょう。";
-      }
+      if (drag.scrolling) {
+        // Resting before lifting the finger stops the tray where it is.
+        if (event.timeStamp - drag.time < 80) glideTray(drag.speed);
+      } else if (fit) place(drag.index);
+      else if (drag.moved) status.textContent = pieces[drag.index].name + "をもう一度ドラッグしてみましょう。";
     };
     tray.onpointercancel = tray.onlostpointercapture = event => {
       if (trayPointer?.id === event.pointerId) cancelDrag();
     };
+    tray.oncontextmenu = event => { if (trayPointer) event.preventDefault(); };
     window.addEventListener("blur", cancelDrag);
 
     el("game-reset").onclick = () => { resetPanel.hidden = false; el("reset-no").focus(); };

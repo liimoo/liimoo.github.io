@@ -37,23 +37,34 @@ h2 { margin: 1.2em 0 .45em; font-size: 1.3rem; }
 .clock { margin-inline: 4px; font-size: .9rem; }
 .board-frame { position: relative; }
 #puzzle-board { display: block; width: 100%; height: min(42vh, 435px); height: min(42svh, 435px); min-height: 150px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(#eef5ff,#f9fbff); touch-action: pan-y; }
-#puzzle-board.zoomed { touch-action: none; }
+/* Both fingers belong to the map while playing. Elsewhere the page scrolls as usual. */
+#puzzle-board.zoomed, #game[data-state="playing"] #puzzle-board { touch-action: none; }
+/* Safari also frames the map after a touch. Keep that for the keyboard. */
+#puzzle-board:focus:not(:focus-visible) { outline: none; }
+/* The map covers the controls and the tray while a finger carries a piece. */
+.board-frame.grown { z-index: 5; }
+.board-frame.grown #puzzle-board { position: absolute; inset: 0 0 auto; }
 #puzzle-board path { fill: var(--slot); stroke: #8498b7; stroke-width: .9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 #puzzle-board path.solved { fill: var(--piece-color); stroke: white; }
 #puzzle-board path.hint, #puzzle-board path.keyboard-target { fill: #ffd075; stroke: #884c00; stroke-width: 2; }
+@media (pointer: coarse) {
+  /* Everything needed to play fits on one screen: the rest takes about 270px. */
+  #puzzle-board { height: max(150px, 100vh - 356px); height: max(150px, 100svh - 276px); }
+}
 .map-tools { margin-block: 5px; flex-wrap: wrap; }
 #game #piece-hint { margin-inline-start: auto; }
 .tray-head { justify-content: space-between; }
 #piece-status { margin: 4px 0; font-size: .9rem; font-weight: 650; min-height: 1.5em; }
 #tray-page { min-width: 3.7em; text-align: center; font-size: .85rem; }
-#piece-tray { display: flex; gap: 7px; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 9px; scrollbar-width: thin; overscroll-behavior-x: contain; }
-#piece-tray button { display: flex; flex: 0 0 74px; flex-direction: column; align-items: center; justify-content: center; padding: 5px 2px; gap: 2px; border-radius: 10px; background: var(--card); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-x; cursor: grab; }
+#piece-tray { display: flex; gap: 7px; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 9px; scrollbar-width: thin; overscroll-behavior-x: contain; touch-action: none; }
+#piece-tray button { display: flex; flex: 0 0 74px; flex-direction: column; align-items: center; justify-content: center; padding: 5px 2px; gap: 2px; border-radius: 10px; background: var(--card); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; cursor: grab; }
 #piece-tray button svg { width: 52px; height: 36px; fill: var(--piece-color); flex: none; }
 #piece-tray button span { font-size: .76rem; overflow-wrap: anywhere; }
 #piece-tray rt { font-weight: 500; font-size: .64em; }
 #piece-tray button[aria-pressed="true"] { outline: 2px solid var(--blue); outline-offset: -2px; background: #e3efff; }
 #piece-tray button.held { opacity: .22; border-style: dashed; }
-#piece-tray button:disabled { background: #ebeff4; cursor: default; }
+/* A swipe may also start on a placed piece. */
+#piece-tray button:disabled { background: #ebeff4; cursor: default; pointer-events: none; }
 .piece-drag-layer { position: fixed; inset: 0; overflow: hidden; z-index: 60; pointer-events: none; }
 #piece-ghost { position: absolute; display: block; overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 4px #243d5a66); }
 #piece-ghost path { stroke: white; stroke-width: 1.4px; stroke-linejoin: round; }
@@ -62,6 +73,8 @@ h2 { margin: 1.2em 0 .45em; font-size: 1.3rem; }
 #puzzle-clear strong { font-size: 1.2rem; }
 @media (prefers-reduced-motion: no-preference) {
   #puzzle-clear:not([hidden]) { animation: municipal-clear .3s ease-out; }
+  .board-frame.grown #puzzle-board { animation: municipal-grow .18s ease-out; }
+  @keyframes municipal-grow { from { clip-path: inset(0 0 var(--grown) 0 round 14px); } to { clip-path: inset(0 round 14px); } }
   @keyframes municipal-clear { from { opacity: 0; translate: 0 5px; } }
 }
 .reset-panel { position: absolute; inset: 0 0 auto; padding: 16px; background: white; border: 2px solid var(--blue); border-radius: 12px; box-shadow: 0 5px 20px #253a3622; }
