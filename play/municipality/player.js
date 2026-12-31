@@ -7,20 +7,77 @@
   const pageSize = 12;
   const colors = ["#4dabf7", "#ea705f", "#159d84", "#e29b24", "#8b6bce", "#d674a6",
                   "#56a546", "#5287bf", "#d08751", "#3aa7b4", "#bf705f", "#8975b3"];
-  game.innerHTML = '<button type="button" class="primary" id="game-start">パズルを始める</button><p role="status" id="load-message"></p>';
+  // The finished outline is visible before the game starts, in the same frame as the game.
+  game.innerHTML = `<button type="button" class="primary" id="game-start">パズルを始める</button>
+    <p role="status" id="load-message"></p>
+    <div class="board-frame"><svg id="puzzle-board" role="img" aria-label="これから組み立てる地図" style="touch-action:manipulation"></svg></div>`;
   game.dataset.state = "idle";
   const start = document.getElementById("game-start");
+
+  let course = null;
+  async function fetchCourse() {
+    const response = await fetch(game.dataset.src || "./data.json");
+    if (!response.ok) throw new Error("Map load failed");
+    const data = await response.json();
+    if (!data.pieces.length) throw new Error("Empty map");
+    return data;
+  }
+  // The preview and the game share one download. A failed one can be tried again.
+  function loadCourse() {
+    return course ||= fetchCourse().catch(error => { course = null; throw error; });
+  }
+  const storageKeyFor = pieces => "municipal-map:1:" + location.pathname + ":" + pieces.length;
+  function savedPieces(pieces) {
+    const placed = new Set();
+    // Store names as well as indices so that a future name/order correction cannot
+    // accidentally mark another town as completed.
+    try {
+      for (const [index, name] of JSON.parse(localStorage.getItem(storageKeyFor(pieces)) || "[]")) {
+        if (pieces[index]?.name === name) placed.add(index);
+      }
+    } catch { /* Storage is optional in private and restricted browsers. */ }
+    return placed;
+  }
+  function worldView([left, top, width, height]) {
+    const padding = Math.max(width, height) * 0.035;
+    return [left-padding, top-padding, width+2*padding, height+2*padding];
+  }
+  function drawPieces(board, pieces, placed) {
+    const shapes = pieces.map((piece, index) => {
+      const path = document.createElementNS(svgNS, "path");
+      path.id = "municipal-piece-" + index;
+      path.dataset.slot = index;
+      path.style.setProperty("--piece-color", colors[index % colors.length]);
+      path.setAttribute("fill-rule", "evenodd");
+      path.setAttribute("d", piece.d);
+      path.classList.toggle("solved", placed.has(index));
+      return path;
+    });
+    const layer = document.createDocumentFragment();
+    // Draw enclaves on top of the containing polygon.
+    pieces.map((_, i) => i).sort((a, b) => (pieces[a].nested || 0) - (pieces[b].nested || 0))
+      .forEach(index => layer.append(shapes[index]));
+    board.append(layer);
+    return shapes;
+  }
+
+  loadCourse().then(({pieces, box}) => {
+    if (game.dataset.state !== "idle") return;
+    const board = document.getElementById("puzzle-board");
+    board.setAttribute("viewBox", worldView(box).join(" "));
+    drawPieces(board, pieces, savedPieces(pieces));
+  }).catch(() => {
+    // Starting the game retries and reports the problem.
+    if (game.dataset.state === "idle") game.querySelector(".board-frame").hidden = true;
+  });
+
   start.addEventListener("click", async () => {
     if (start.disabled) return;
     start.disabled = true;
     game.dataset.state = "loading";
     document.getElementById("load-message").textContent = "地図を読み込み中…";
     try {
-      const response = await fetch(game.dataset.src || "./data.json");
-      if (!response.ok) throw new Error("Map load failed");
-      const data = await response.json();
-      if (!data.pieces.length) throw new Error("Empty map");
-      play(data);
+      play(await loadCourse());
     } catch {
       game.innerHTML = '<p role="alert">地図を読み込めませんでした。通信を確認してください。</p>';
       game.append(start);
@@ -62,15 +119,8 @@
     const tray = el("piece-tray");
     const resetPanel = game.querySelector(".reset-panel");
     const totalPages = Math.ceil(pieces.length / pageSize);
-    const storageKey = "municipal-map:1:" + location.pathname + ":" + pieces.length;
-    const placed = new Set();
-    // Store names as well as indices so that a future name/order correction cannot
-    // accidentally mark another town as completed.
-    try {
-      for (const [index, name] of JSON.parse(localStorage.getItem(storageKey) || "[]")) {
-        if (pieces[index]?.name === name) placed.add(index);
-      }
-    } catch { /* Storage is optional in private and restricted browsers. */ }
+    const storageKey = storageKeyFor(pieces);
+    const placed = savedPieces(pieces);
     let page = 0;
     let selected = null;
     let hinted = null;
@@ -152,9 +202,7 @@
     updateSound();
     renderTime();
 
-    const [left, top, width, height] = box;
-    const padding = Math.max(width, height) * 0.035;
-    const world = [left-padding, top-padding, width+2*padding, height+2*padding];
+    const world = worldView(box);
     let view = [...world];
     let assisted = false;
 
@@ -168,21 +216,7 @@
       const first = bottom - top <= height - 12 ? top : boardTop;
       window.scrollBy(0, first - Math.max(6, (height - (bottom - first)) / 2));
     }
-    const shapes = pieces.map((piece, index) => {
-      const path = document.createElementNS(svgNS, "path");
-      path.id = "municipal-piece-" + index;
-      path.dataset.slot = index;
-      path.style.setProperty("--piece-color", colors[index % colors.length]);
-      path.setAttribute("fill-rule", "evenodd");
-      path.setAttribute("d", piece.d);
-      path.classList.toggle("solved", placed.has(index));
-      return path;
-    });
-    const layer = document.createDocumentFragment();
-    // Draw enclaves on top of the containing polygon.
-    pieces.map((_, i) => i).sort((a, b) => (pieces[a].nested || 0) - (pieces[b].nested || 0))
-      .forEach(index => layer.append(shapes[index]));
-    board.append(layer);
+    const shapes = drawPieces(board, pieces, placed);
 
     function drawView() {
       // Clamp to the whole course so panning never loses the map.
