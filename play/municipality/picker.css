@@ -29,6 +29,8 @@
 #picker-search-status { font-size:.8rem; margin:.35rem 0; color:#39576b; }
 @media(max-width:560px) {
   .picker-layout { grid-template-columns: minmax(97px,30%) minmax(0,1fr); height:clamp(316px,100svh - 250px,590px); }
+  /* Keep the zoom controls visible below the two-line national search guidance. */
+  #picker-search-status:not([hidden]) + .picker-layout { height:clamp(266px,100svh - 300px,590px); }
   .picker-tools { gap:2px; }
   .picker-tools label { width:100%; }
   .picker-heading { padding:6px 8px 0; }

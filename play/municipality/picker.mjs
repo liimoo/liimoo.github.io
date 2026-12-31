@@ -250,6 +250,11 @@ async function search() {
     if (version !== searchVersion) return;
     const matched = rows.filter(([, name, reading, pref]) =>
       normalize(pref + name).includes(query) || normalize(reading).includes(query));
+    if (!matched.length) {
+      list.hidden = false;
+      searchStatus.textContent = '0件です。町名は検索できません。市区町村名で検索するか、地図や一覧から選んでください。';
+      return;
+    }
     const fragment = document.createDocumentFragment();
     for (const [code, name, reading, pref] of matched.slice(0, 100)) {
       const li = document.createElement('li');
@@ -265,8 +270,8 @@ async function search() {
     }
     results.append(fragment);
     results.hidden = false;
-    searchStatus.textContent = !matched.length ? '一致する地域はありません。' :
-      matched.length > 100 ? matched.length + '件中100件を表示。地名を続けて入力してください。' : matched.length + '件';
+    searchStatus.textContent = matched.length > 100 ?
+      matched.length + '件中100件を表示。地名を続けて入力してください。' : matched.length + '件';
   } catch {
     if (version !== searchVersion) return;
     list.hidden = false;
@@ -274,6 +279,18 @@ async function search() {
   }
 }
 field.closest('label').hidden = false;
-field.addEventListener('input', search);
+// Keep the last results while the IME is converting a name, including during a pending fetch.
+let composing = false;
+field.addEventListener('compositionstart', () => {
+  composing = true;
+  searchVersion++;
+});
+field.addEventListener('compositionend', () => {
+  composing = false;
+  search();
+});
+field.addEventListener('input', event => {
+  if (!composing && !event.isComposing) search();
+});
 window.addEventListener('pageshow', () => { if (field.value) search(); });
 loadMap();
