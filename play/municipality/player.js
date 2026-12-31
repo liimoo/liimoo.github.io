@@ -402,7 +402,7 @@
       name.style.fontSize = Math.min(15, Math.max(10.5, 84 / piece.name.length)) + "px";
       if (piece.reading && piece.reading !== piece.name) {
         reading.textContent = piece.reading;
-        reading.style.fontSize = Math.min(10, Math.max(8, 86 / piece.reading.length)) + "px";
+        reading.style.fontSize = Math.min(10, Math.max(7, 80 / piece.reading.length)) + "px";
       }
       const thumbnail = document.createElementNS(svgNS, "svg");
       thumbnail.setAttribute("viewBox", focusOf(piece).join(" "));

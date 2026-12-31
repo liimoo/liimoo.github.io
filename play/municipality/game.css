@@ -70,7 +70,8 @@ html.puzzle-open, html.puzzle-open body { overflow: hidden; overscroll-behavior:
 #piece-tray small { color: #50608a; font-weight: 600; }
 #piece-tray b { font-weight: 800; }
 #piece-tray svg, .piece-flying { fill: var(--piece-color); stroke: white; stroke-width: 1; }
-#piece-tray svg { flex: none; width: 74px; height: 56px; overflow: visible; }
+/* Far islands of a piece would otherwise cover its name. */
+#piece-tray svg { flex: none; width: 74px; height: 56px; overflow: hidden; }
 #piece-tray svg path, .piece-flying path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .piece-drag-layer { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
 #piece-ghost { position: absolute; display: block; overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 4px #243d5a66); }
