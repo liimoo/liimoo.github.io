@@ -1,0 +1,118 @@
+/* 日本地図 都市パズル — サイト共通の見た目（木のおもちゃ × フェルトの町）。
+   元のファイルは JapanMap の tools/web_theme/theme.css。公開側を直接なおさない。
+   各ページの <style> より先に読まれるので、どの規則も html / html body から書いて強くしてある。
+   パズルのゲーム画面（#puzzle-screen）と都市ブレードは、自分の色を持つのでここでは触らない。 */
+html:root{color-scheme:light dark;
+  --ink:#4a2c12; --sub:#75553a; --muted:#75553a;
+  --page:#e2f0f3; --bg:#fffaf0; --card:#fffaf0; --line:#e5cda6; --edge:#dcbb8b;
+  --blue:#1d66a8; --blue-deep:#164c80; --accent:#d45e10; --gold:#8a5600; --slot:#efe2cb;
+  --green:#2f6f3a; --border:#e5cda6;
+  --fill:#1d66a8; --soft:#fbeed6; --head:#8a3f0c; --ivory:#fff3da; --primary:#d45e10; --primary-hover:#b94a06;
+  --ok:#2c6b35; --ok-soft:#e6f3d9; --ng:#a83a1c; --ng-soft:#fde6da;
+  --wood:#eab878; --wood-line:#a9692d; --wood-ink:#4a2c12; --chip:#fff6e4;
+  --cloth:url(/assets/japanmap/theme/page-day.webp); --plank:url(/assets/japanmap/theme/wood-day.webp);
+  --round:ui-rounded,"Hiragino Maru Gothic ProN","Zen Maru Gothic","M PLUS Rounded 1c","BIZ UDPGothic","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+}
+@media(prefers-color-scheme:dark){html:root:not(.day){
+  --ink:#f6e9d3; --sub:#d0b996; --muted:#d0b996;
+  --page:#18263e; --bg:#2f241b; --card:#33271d; --line:#5d452d; --edge:#1f1610;
+  --blue:#93c8f4; --blue-deep:#c3e0fa; --accent:#f08a3c; --gold:#f1c44a; --slot:#4a3a2b;
+  --green:#a8d99b; --border:#5d452d;
+  --fill:#2c6ca8; --soft:#43321f; --head:#ffc58f; --ivory:#3b2d20;
+  --ok:#b5e3a4; --ok-soft:#2b3b22; --ng:#ffbd9f; --ng-soft:#4a2a1e;
+  --wood:#5b3d26; --wood-line:#2c1b0e; --wood-ink:#fbeed8; --chip:#3c2a1b;
+  --cloth:url(/assets/japanmap/theme/page-night.webp); --plank:url(/assets/japanmap/theme/wood-night.webp);
+}}
+html:root.day{color-scheme:light}
+html{background-color:#e2f0f3}
+@media(prefers-color-scheme:dark){html:not(.day){background-color:#18263e}}
+
+html body{background:var(--page) var(--cloth) 0 0/256px;color:var(--ink)}
+html body a{color:var(--blue);text-underline-offset:.2em}
+html body :is(h1,h2,h3){font-family:var(--round);color:var(--ink);letter-spacing:.01em}
+html body :is(h1,h2),html body header.pg h1{color:var(--head)}
+html body .wrap>h2,html body>h2{border-left:0;padding-left:0}
+html body>h1{border-color:var(--edge)}
+/* 見出しの前に、ピースを1つ */
+html body .wrap>h2::before,html body>h2::before,html body .section-heading::before{content:"";display:inline-block;width:1.15em;height:1.22em;margin:0 .42em 0 0;
+  vertical-align:-.25em;background:url(/assets/japanmap/theme/icon-piece.webp) center/contain no-repeat}
+html body :focus-visible{outline:3px solid #d45e10;outline-offset:3px;border-radius:6px}
+
+/* ---- 上の帯 = 木の板。行き先は木の札 ---- */
+html body :is(.top,.topbar,.site-header,main.wrap>.crumb){display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;padding:7px max(16px,calc(50% - 560px)) 9px;
+  background:var(--wood) var(--plank) 0 0/256px;border:0;border-bottom:4px solid var(--wood-line);
+  box-shadow:inset 0 2px 0 #ffffff59,0 3px 8px #4a2c1230;color:var(--wood-ink);font-size:0;line-height:1.3;opacity:1}
+html body main.wrap>.crumb{margin-block:-20px 16px}
+html body :is(.top,.site-header):has(>span,>.container){flex-wrap:nowrap}
+html body>.top:first-child{margin-inline:calc(50% - 50vw)}
+@media(prefers-color-scheme:dark){html:not(.day) body :is(.top,.topbar,.site-header){box-shadow:inset 0 2px 0 #ffffff1f,0 3px 8px #0006}}
+html body :is(.top,.topbar)>span{display:block;min-width:0;font-size:0!important;opacity:1!important}
+html body .site-header .container{display:flex;align-items:center;gap:14px;width:100%;max-width:none;margin:0;flex-wrap:nowrap}
+html body .site-header nav{display:block;min-width:0;font-size:0}
+html body :is(.top,.topbar,.site-header) br{display:none}
+html body :is(.top,.topbar,.site-header,main.wrap>.crumb) a{flex:none;display:inline-block;margin:3px 6px 3px 0;padding:6px 11px 5px;border-radius:9px;background:var(--chip);
+  box-shadow:0 2px 0 var(--wood-line);color:var(--wood-ink);font:700 14px/1.4 var(--round);text-decoration:none;white-space:nowrap}
+html body :is(.top,.topbar,.site-header,main.wrap>.crumb) a:hover{filter:brightness(1.05);transform:translateY(1px);box-shadow:0 1px 0 var(--wood-line)}
+html body :is(.top,.topbar,.site-header,main.wrap>.crumb) a[href="/"]{width:113px;height:58px;margin:0 2px 0 0;padding:0;border-radius:0;box-shadow:none;
+  background:url(/assets/japanmap/theme/logo-s.webp) center/contain no-repeat;color:transparent;font-size:0;overflow:hidden}
+/* 幅のせまい記事の中に帯があるページでも、画面のはしまでのばす。100vw はPCのスクロールバーのぶん
+   はみ出すので切る。スマホでは切らない（本当にはみ出した表などが、見えないまま気づけなくなる）。 */
+@media(min-width:761px){html{overflow-x:clip}}
+html body .wrap>:is(.top,.topbar),html body main.wrap>.crumb{margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc(50vw - 560px))}
+@media(max-width:760px){
+  html body :is(.top,.topbar,.site-header,main.wrap>.crumb){flex-wrap:nowrap;padding:5px 0 7px 10px;gap:0 6px}
+  html body .wrap>:is(.top,.topbar),html body main.wrap>.crumb{padding-inline:10px 0}
+  html body :is(.top:not(:has(>span)),.topbar,.top>span,.site-header nav,main.wrap>.crumb){overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  html body :is(.top,.topbar,.site-header,main.wrap>.crumb) a{padding:9px 11px 8px}
+  html body :is(.top,.topbar,.site-header,main.wrap>.crumb) a[href="/"]{width:86px;height:44px}
+  html body :is(.top,.topbar,.site-header,main.wrap>.crumb) a:nth-of-type(8){margin-left:0}
+}
+/* 小さいスマホでも、パズルを選ぶ画面の拡大ボタンまで最初の画面に入れる */
+@media(max-width:520px){
+  html body main.wrap>.crumb{margin-block:-12px 0}
+  html body main.wrap>.crumb a[href="/"]{width:78px;height:40px}
+  html body main.wrap>header h1{margin-top:7px}
+}
+
+/* ---- 札（カード）= 下に厚みのある木の板 ---- */
+html body :is(.wrap>.intro,.ccard,.sib a,.spot,.hist,.sv li,.triv li,.pager a,.idxgrid a,.muni li,.vcard,.cta,.sum div,.cols>div,.way,.rel,.banner.next,.levels a,ul.hub a,.assets li,.featured li,.copy,.tmpl,.pref-card,.feat li,.course-list a){
+  background:var(--card);border-color:var(--line);box-shadow:0 3px 0 var(--edge)}
+html body :is(.idxgrid a,.sib a,.muni a,ul.hub a,.pref-card,.pager a,.levels a,.course-list a){color:var(--ink);transition:transform .1s,box-shadow .1s}
+html body :is(.idxgrid a,.sib a,ul.hub a,.vcard,.pref-card,.pager a,.levels a,.course-list a):hover{transform:translateY(2px);box-shadow:0 1px 0 var(--edge);background:var(--soft)}
+html body :is(table,.cnt,.rank){background:var(--card);border-color:var(--line)}
+html body th{background:var(--soft);color:var(--ink)}
+html body .pmap img{background:#f4f7ee;border-color:var(--line)}
+html body .note:not(.card){color:var(--sub)}
+
+/* ---- ボタン = オレンジの木の板 ---- */
+/* 強いセレクタを1つの :is() に混ぜると全部が強くなり、.btn.x などの色が変えられなくなるので分ける */
+html body :is(.btn,.pbtn,.button:not(.secondary),.quiz-link,.town-cta),html body .cta .b,html body .courses a:first-child,html body .levels .local{
+  background:linear-gradient(#c9560a,#b04604);border:0;border-radius:14px;color:#fff;font-family:var(--round);font-weight:800;text-decoration:none;
+  text-shadow:0 1px 1px #7a2c00b3;box-shadow:inset 0 2px 0 #ffffff47,0 4px 0 #7f3103}
+html body :is(.btn,.pbtn,.button:not(.secondary),.quiz-link,.town-cta):hover,html body .cta .b:hover,html body .courses a:first-child:hover,html body .levels .local:hover{
+  background:linear-gradient(#d4600f,#b94c07);transform:translateY(2px);box-shadow:inset 0 2px 0 #ffffff47,0 2px 0 #7f3103}
+html body .btn.x{background:#111;box-shadow:0 4px 0 #000;text-shadow:none}
+html body .btn.mail{background:linear-gradient(#2b78bd,#1a5c99);box-shadow:inset 0 2px 0 #ffffff47,0 4px 0 #113f6b;text-shadow:none}
+html body :is(.tabs button.on,.ver,.pzlist .cur){background:var(--fill);color:#fff}
+html body :is(.pzlist a,.tabs){background:var(--card);border-color:var(--line)}
+html body .guide-links a{background:var(--card);border-color:var(--line);color:var(--blue)}
+html body .guide-links a:hover{background:var(--soft)}
+html body .updated{color:var(--sub)}
+html body .st-ok{color:var(--ok)}
+html body .req{color:var(--ng)}
+html body .badge{background:#f3c14b;color:#3a1d00}
+html body .banner.live{background:linear-gradient(120deg,#f59a45,#e6b023);color:#3a1d00}
+
+/* ---- ページの下 = フェルトの町 ---- */
+html body footer:not(.site-footer .container){border-top:0;color:var(--sub);opacity:1}
+html body footer::before{content:"";display:block;height:clamp(66px,11vw,110px);margin:26px calc(50% - 50vw) 16px;
+  background:url(/assets/japanmap/theme/town-foot.webp) center bottom/auto 100% repeat-x}
+@media(prefers-color-scheme:dark){html:not(.day) body footer::before{filter:brightness(.62) saturate(.9)}}
+
+/* ---- ストア案内（app-promo.css の上に重ねる） ---- */
+html body .jm-app-promo{background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 5px 0 var(--edge)}
+html body .jm-app-promo .jm-app-promo-title{color:var(--head);font-family:var(--round)}
+html body .jm-app-promo .jm-app-promo-description{color:var(--sub)}
+html body .jm-app-promo .jm-app-promo-badge:focus-visible{outline-color:#d45e10}
+
+@media(prefers-reduced-motion:reduce){html body :is(.idxgrid a,.sib a,ul.hub a,.vcard,.pref-card,.pager a,.levels a,.course-list a,.btn,.pbtn,.button,.top a,.topbar a){transition:none;transform:none}}

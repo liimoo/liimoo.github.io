@@ -34,7 +34,7 @@
     try{ gtag('event', 'store_click', { store: s, page_path: location.pathname, placement: placement }); }catch(err){}
   }, true);
 </script>
-<link rel="preload" as="image" href="assets/japanmap/logo.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/japanmap/theme/logo-m.webp" imagesrcset="/assets/japanmap/theme/logo-m.webp 640w, /assets/japanmap/theme/logo.webp 1120w" imagesizes="(max-width:760px) 86vw, 520px" type="image/webp" fetchpriority="high">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -43,22 +43,23 @@
 <meta name="description" content="地元の町・字をピースに、街の地図を組み立てよう。全国1,741自治体から選べる無料のブラウザ版は1,892コース。47都道府県のパズルやご当地クイズも楽しめます。">
 
 <link rel="canonical" href="https://japan-map.app/">
+<link rel="stylesheet" href="/assets/japanmap/theme.css?v=2ef27f76">
 <link rel="stylesheet" href="/assets/japanmap/app-promo.css?v=20261022">
 
 <!-- OGP / Twitter Card -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="日本地図 都市パズル 都道府県も市区町村も完璧！">
 <meta property="og:description" content="地元の町・字をピースに、街の地図を組み立てよう。全国1,741自治体から選べる無料のブラウザ版は1,892コース。47都道府県のパズルやご当地クイズも楽しめます。">
-<meta property="og:image" content="https://japan-map.app/assets/japanmap/ogp.png">
+<meta property="og:image" content="https://japan-map.app/assets/japanmap/theme/ogp.jpg">
 <meta property="og:url" content="https://japan-map.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="日本地図 都市パズル 都道府県も市区町村も完璧！">
 <meta name="twitter:description" content="地元の町・字をピースに、街の地図を組み立てよう。全国1,741自治体から選べる無料のブラウザ版は1,892コース。47都道府県のパズルやご当地クイズも楽しめます。">
-<meta name="twitter:image" content="https://japan-map.app/assets/japanmap/ogp.png">
+<meta name="twitter:image" content="https://japan-map.app/assets/japanmap/theme/ogp.jpg">
 
 <!-- 構造化データ（検索での「日本地図」対策） -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"日本地図 都市パズル","alternateName":["日本地図都市パズル","日本地図パズル","日本地図 パズル","都道府県パズル","日本地図 都市パズル 都道府県も市区町村も完璧！"],"applicationCategory":"GameApplication","operatingSystem":"iOS, Android, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"日本全国1,741市区町村で遊べる地図パズルと、47都道府県の名物・歴史・地理を学べるご当地クイズ。","url":"https://japan-map.app/","sameAs":["https://apps.apple.com/jp/app/id6777826991","https://play.google.com/store/apps/details?id=com.le_oram.japanmap","https://store.steampowered.com/app/4966740/"],"image":"https://japan-map.app/assets/japanmap/ogp.png"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"日本地図 都市パズル","alternateName":["日本地図都市パズル","日本地図パズル","日本地図 パズル","都道府県パズル","日本地図 都市パズル 都道府県も市区町村も完璧！"],"applicationCategory":"GameApplication","operatingSystem":"iOS, Android, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"日本全国1,741市区町村で遊べる地図パズルと、47都道府県の名物・歴史・地理を学べるご当地クイズ。","url":"https://japan-map.app/","sameAs":["https://apps.apple.com/jp/app/id6777826991","https://play.google.com/store/apps/details?id=com.le_oram.japanmap","https://store.steampowered.com/app/4966740/"],"image":"https://japan-map.app/assets/japanmap/theme/ogp.jpg"}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"日本地図 都市パズル","alternateName":["日本地図都市パズル","日本地図パズル","日本地図 パズル"],"url":"https://japan-map.app/"}
@@ -68,318 +69,233 @@
 </script>
 
 <style>
-  :root{
-    color-scheme: light dark;
-    --blue:#2a64c0;
-    --blue-deep:#0a3478;
-    --accent:#ff8a3d;
-    --gold:#e0a400;
-    --ink:#1a1a1a;
-    --muted:#666;
-    --bg:#ffffff;
-    --card:#f4f7fc;
-    --line:#e2e8f4;
-    --page:linear-gradient(180deg,#e9f0fb 0%, #fbfdff 24%, #ffffff 100%);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --ink:#e8e8e8; --muted:#9aa4b2; --bg:#0a1222; --card:#15233c; --line:#27395a; --gold:#f1c44a;
-            --page:linear-gradient(180deg,#10254a 0%, #0c1a33 38%, #0a1120 100%); }
-  }
+  /* 色・帯・札・ボタンの形はサイト共通の theme.css が持つ（元は JapanMap の tools/web_theme/）。
+     ここに書くのは、トップページだけの並べ方と、最上部の「木の地図とフェルトの町」。 */
   *{ box-sizing:border-box; }
   body{
     font-family:-apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
-    margin:0; color:var(--ink); background:var(--page); line-height:1.8;
-    -webkit-font-smoothing:antialiased;
-  }
-  /* 背景の都市パズル散布（.leaves）はページ全体の固定背景。その上に1枚だけ暗幕を重ねて可読性を確保する。 */
-  body::before{
-    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background:rgba(8,22,55,.56);
-  }
-  @media (prefers-color-scheme: light){
-    /* ライトは「白いスクショを白い紙に置く」形になり、暗幕を濃くすると背景が消えてしまう。
-       ダークは暗幕が濃くても、明るいスクショとの明度差でむしろ形が見える（.56 で足りる）。
-       そこでライトだけは暗幕を薄くしたうえで、明度ではなく彩度と影で背景を立たせる。
-       この値で本文(#333)とのコントラストは最悪 6.04:1（WCAG AA 4.5 / AAA 7.0）。 */
-    body::before{ background:rgba(244,248,255,.54); }
-    .leaves .leaf{
-      filter:saturate(1.5) contrast(1.12) brightness(.93);
-      box-shadow:0 10px 26px rgba(16,42,92,.32), 0 0 0 1px rgba(16,42,92,.10);
-    }
-  }
-  /* 広い画面では、本文は中央960pxに収まり、地図が見えるのは左右の余白だけ。
-     そこで幕を一様にかけるのをやめ、中央だけ濃く・左右は透明にする。
-     余白の地図がはっきり出るうえ、本文の下は逆に .54→.92 と厚くなるので
-     読みやすさも上がる（実測: 余白の濃淡 8.9→17.5、本文コントラスト下位5% 3.17→4.25）。
-     1200px 未満では余白が細く効果が出ないので、一様のままにする。 */
-  @media (prefers-color-scheme: light) and (min-width: 1200px){
-    body::before{
-      background:linear-gradient(90deg,
-        rgba(244,248,255,0)   0%,  rgba(244,248,255,0)   4%,
-        rgba(244,248,255,.92) 24%, rgba(244,248,255,.92) 76%,
-        rgba(244,248,255,0)   96%, rgba(244,248,255,0)  100%);
-    }
-    .leaves .leaf{
-      filter:saturate(1.55) contrast(1.15) brightness(.94);
-      opacity:.95 !important;   /* 各画像の opacity は style 属性で入っているので !important が要る */
-    }
+    margin:0; line-height:1.8; -webkit-font-smoothing:antialiased;
   }
   .wrap{ max-width:960px; margin:0 auto; padding:0 20px; }
-  a{ color:var(--blue); }
-
-  /* ---- hero ---- */
-  .hero{
-    position:relative; isolation:isolate; background:transparent;
-    color:var(--ink); text-align:center; padding:64px 20px 40px;
-  }
-  /* 散らばった都市パズルのスクショ = ページ全体の固定背景 */
-  .leaves{ position:fixed; inset:0; z-index:-2; pointer-events:none; overflow:hidden; }
-  .leaves .leaf{
-    position:absolute; border-radius:11px;
-    transform:translate(-50%,-50%) rotate(var(--r));
-    box-shadow:0 8px 22px rgba(0,0,0,.30);
-    filter:saturate(1.05); will-change:transform;
-    animation:leafdrift var(--dur,9s) ease-in-out var(--delay,0s) infinite;
-  }
-  @keyframes leafdrift{
-    0%   { transform:translate(-50%,calc(-50% - var(--amp))) rotate(var(--r)); }
-    50%  { transform:translate(-50%,calc(-50% + var(--amp))) rotate(calc(var(--r) + var(--rd))); }
-    100% { transform:translate(-50%,calc(-50% - var(--amp))) rotate(var(--r)); }
-  }
-  @media (prefers-reduced-motion: reduce){
-    .leaves .leaf{ animation:none; }
-  }
-  .hero-inner{ position:relative; z-index:2; text-shadow:0 1px 12px rgba(255,255,255,.65); }
-  @media (prefers-color-scheme: dark){
-    .hero-inner{ text-shadow:0 2px 16px rgba(6,24,64,.6); }
-  }
-  .hero-logo{ position:relative; display:block; width:min(560px,92%);
-    margin:8px auto 14px; padding:0; }
-  .hero-logo picture{ display:block; line-height:0; }
-  .hero-logo .logo{ display:block; width:100%; height:auto;
-    filter:drop-shadow(0 8px 22px rgba(0,0,0,.45)); }
-  .hero-logo .stamp{ position:absolute; width:46%; height:auto; top:-15%; right:-2%;
-    filter:drop-shadow(0 4px 10px rgba(0,0,0,.3)); }
   .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px;
     overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  .faq{ max-width:720px; margin:0 auto; text-align:left; }
-  .faq .qa{ padding:15px 2px; border-bottom:1px solid rgba(128,128,128,.22); }
-  .faq .qa h3{ margin:0 0 6px; font-size:1.05em; }
-  .faq .qa p{ margin:0; opacity:.9; line-height:1.75; }
-  .play-local{ width:min(100%,530px); padding:18px 12px 14px; margin:20px auto 24px;
-    background:color-mix(in srgb,var(--bg) 94%,transparent); border-radius:22px;
-    border:1px solid var(--line); box-shadow:0 8px 26px #12376e20; text-shadow:none; }
-  .play-local p{ margin:0; font-size:clamp(.92rem,4vw,1.18rem); font-weight:750; }
-  .play-local .town-cta{ display:flex; align-items:center; justify-content:center; gap:.65em;
-    width:min(100%,400px); margin:12px auto; padding:13px 6px; border-radius:14px;
-    background:linear-gradient(135deg,#175ec8,#0b469c); color:white; font-size:clamp(1rem,4.5vw,1.3rem);
-    text-decoration:none; font-weight:800; box-shadow:0 4px 0 #072e70; }
-  .town-cta::after{ content:""; width:.42em; height:.42em; border:solid #ffdc72;
-    border-width:3px 3px 0 0; transform:rotate(45deg); }
-  .town-cta:hover{ filter:brightness(1.12); }
-  .play-local small{ display:block; font-size:clamp(.72rem,3vw,.9rem); font-variant-numeric:tabular-nums; }
+
+  /* ---- 上の帯（大きなロゴがすぐ下にあるので、小さいロゴは出さない） ---- */
+  html body .site-links{ justify-content:center; text-align:center; }
+  html body .site-links a[href="/"]{ position:absolute; width:1px; height:1px; margin:-1px; clip-path:inset(50%); }
+
+  /* ---- hero: 木の日本地図とフェルトの町 ---- */
+  .hero{ position:relative; isolation:isolate; overflow:hidden; padding:26px 0 0; text-align:center; }
+  .hero-grid{ display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:center; gap:8px 28px;
+    max-width:1080px; margin:0 auto; padding:0 24px; }
+  .hero-logo{ position:relative; width:min(520px,100%); margin:0 auto 20px; line-height:0; }
+  .hero-logo .logo{ display:block; width:100%; height:auto; filter:drop-shadow(0 6px 6px #4a2c1238); }
+  .hero-logo .stamp{ position:absolute; top:-3%; right:-3%; padding:.5em .9em; border-radius:12px; background:#cf2f23; color:#fff;
+    font:800 clamp(.72rem,1.5vw,1rem)/1.2 var(--round); letter-spacing:.04em; transform:rotate(7deg);
+    box-shadow:0 3px 0 #8d1a12, 0 6px 10px #4a2c1233; outline:1.5px dashed #ffffffa6; outline-offset:-5px; }
+  .play-local{ width:min(100%,480px); margin:0 auto 18px; padding:14px 18px 13px; border-radius:22px; color:var(--wood-ink);
+    background:var(--wood) var(--plank) 0 0/256px; box-shadow:inset 0 2px 0 #ffffff66, 0 6px 0 var(--wood-line), 0 12px 18px #4a2c122e; }
+  .play-local p{ margin:0; font:700 clamp(.9rem,3.8vw,1.08rem)/1.6 var(--round); }
+  html body .hero .play-local .town-cta{ display:flex; align-items:center; justify-content:center; gap:.65em; margin:9px auto 12px; padding:14px 8px;
+    font-size:clamp(1.15rem,5vw,1.42rem); line-height:1.5; background:linear-gradient(#e56a17,#c94f08); }
+  html body .hero .play-local .town-cta:hover{ background:linear-gradient(#ee7826,#d4590d); }
+  .town-cta::after{ content:""; width:.42em; height:.42em; border:solid #ffe9a8; border-width:3px 3px 0 0; transform:rotate(45deg); }
+  .play-local small{ display:block; font-size:clamp(.74rem,3vw,.88rem); font-weight:600; font-variant-numeric:tabular-nums; }
   .play-local small span{ display:inline-block; padding:0 .2em; }
-  .site-links{ position:relative; z-index:1; transform:translateZ(0); }
-  .site-links a{ white-space:nowrap; }
-  @media (prefers-color-scheme:dark){
-    .hero a[data-blade-placement]{ color:#b6d9ff; }
-  }
-  .badges{ display:flex; gap:14px; justify-content:center; align-items:center; flex-wrap:wrap; }
+  .badges{ display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap; }
   .badge-link{ display:inline-block; transition:transform .12s ease; line-height:0; }
   .badge-link:hover{ transform:translateY(-2px); }
-  .badge-img{ display:block; height:54px; width:auto; border-radius:9px; }
-  /* Steam版バッジ。発売済みのSteamストアページへリンク。
-     公式ロゴだけを Steam カラーの箱に載せ、Apple/Google バッジと高さ・角丸を揃える。 */
-  .badge-steam{
-    display:flex; align-items:center; justify-content:center; height:54px; box-sizing:border-box;
-    padding:0 22px; border-radius:9px; background:#171a21;
-    border:1px solid rgba(255,255,255,.9);   /* App Store/Google Play に合わせた白枠 */
+  .badge-img{ display:block; height:50px; width:auto; border-radius:9px; }
+  /* Steam版バッジ。公式ロゴだけを Steam カラーの箱に載せ、Apple/Google バッジと高さ・角丸を揃える。 */
+  .badge-steam{ display:flex; align-items:center; justify-content:center; height:50px; padding:0 20px;
+    border-radius:9px; background:#1b2838; border:1px solid #ffffffe6; }
+  .badge-steam .steam{ height:21px; width:auto; flex:none; }
+  .hero-blade{ margin:14px 0 0; }
+  .hero-blade a{ display:inline-block; padding:4px 10px; font-weight:800; }
+
+  .hero-map{ position:relative; width:min(100%,500px); aspect-ratio:930/1055; margin:0 auto -58px; }
+  .hero-map img{ position:absolute; height:auto; }
+  .hero-map .base{ inset:0; width:100%; height:100%; }
+  .hero-map .pc{ left:var(--l); top:var(--t); width:var(--w); animation:fit 13s var(--d) ease-in-out infinite both; }
+  @keyframes fit{
+    0%,8%{ transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.5); }
+    4%{ transform:translate(var(--x),calc(var(--y) - 14%)) rotate(calc(var(--r)*.7)) scale(1.5); }
+    17%{ transform:none; } 18.5%{ transform:scale(1.16); } 20%,84%{ transform:none; }
+    94%,100%{ transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.5); }
   }
-  .badge-steam .steam{ height:22px; width:auto; flex:none; }
-  @media (prefers-color-scheme: light){
-    .badge-steam{ background:#1b2838; }       /* 枠は白のまま（ライト背景では自然に控えめになる） */
+  .town{ position:relative; z-index:1; height:clamp(112px,15.4vw,214px); border-bottom:10px solid var(--wood-line);
+    border-image:linear-gradient(var(--wood),var(--wood-line)) 1; }
+  .town b{ position:absolute; inset:0; background:var(--town) center bottom/auto 100% repeat-x; transition:opacity 1s; }
+  .town b.off{ opacity:0; }
+  .town .train{ position:absolute; z-index:1; bottom:12.5%; left:0; height:19%; width:auto; animation:run 24s linear infinite; }
+  @keyframes run{ from{ transform:translateX(100vw); } to{ transform:translateX(-105%); } }
+  .drift{ position:absolute; inset:0 0 40px; z-index:-1; pointer-events:none; transition:opacity .5s; }
+  .drift.off{ opacity:0; }
+  .drift i{ position:absolute; top:-40px; left:var(--l); width:var(--s); height:var(--s); background:var(--b) center/contain no-repeat;
+    animation:drift var(--t) var(--d) linear infinite; }
+  @keyframes drift{ from{ transform:translate(0,-10px) rotate(0); } 50%{ transform:translate(46px,330px) rotate(190deg); } to{ transform:translate(-14px,720px) rotate(360deg); } }
+  @media (prefers-color-scheme:dark){ .town b,.town .train{ filter:brightness(.66) saturate(.92); } .hero-map{ filter:brightness(.9); } }
+  @media (prefers-reduced-motion:reduce){ .hero-map .pc,.town .train,.drift i{ animation:none; } .town .train{ left:12%; } .drift{ display:none; } }
+  @media (min-width:761px) and (max-width:1020px){ .badges{ gap:8px; } .badge-img,.badge-steam{ height:40px; } .badge-steam{ padding:0 12px; } }
+  @media (max-width:760px){
+    .hero{ padding-top:14px; }
+    .hero-grid{ grid-template-columns:1fr; gap:0; padding:0 16px; }
+    .hero-text{ display:contents; }
+    .hero-logo{ order:1; width:min(318px,84%); margin-bottom:0; }
+    .hero-map{ order:2; width:min(232px,58vw); margin:-4px auto 4px; }   /* 沖縄まで見えるように、下の板と重ねない */
+    .play-local{ order:3; position:relative; margin-bottom:14px; }
+    .badges{ order:4; gap:8px; } .hero-blade{ order:5; margin:8px 0 2px; }
+    .badge-img,.badge-steam{ height:40px; } .badge-steam{ padding:0 12px; } .badge-steam .steam{ height:18px; }
   }
 
   /* ---- sections ---- */
-  section{ padding:50px 0; }
-  h2{ font-size:1.6em; text-align:center; color:var(--blue); margin:0 0 6px; }
-  .aud h2, .hl h2{ color:#fff; }
+  section{ padding:46px 0; }
+  section.wrap{ padding:44px 20px; }
+  .btn{ display:inline-block; padding:12px 24px; line-height:1.6; }
+  .creators-card{ padding:24px; text-align:center; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 5px 0 var(--edge); }
+  .creators-card h2::before{ display:none; }
+  h2{ font-size:1.6em; text-align:center; margin:0 0 6px; line-height:1.5; }
   .lead{ text-align:center; color:var(--muted); margin:0 0 30px; }
-  .hl .lead{ color:rgba(255,255,255,.9); }
-
+  .faq{ max-width:720px; margin:0 auto; text-align:left; }
+  .faq .qa{ margin:0 0 12px; padding:14px 18px; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 3px 0 var(--edge); }
+  .faq .qa h3{ margin:0 0 4px; font-size:1.05em; }
+  .faq .qa p{ margin:0; line-height:1.75; }
   .feat{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:18px; padding:0; }
-  .feat li{ list-style:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
-  .feat b{ color:var(--blue); }
+  .feat li{ list-style:none; border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .feat b{ color:var(--head); font-family:var(--round); }
 
   /* ---- ブラウザ版ご当地クイズ ---- */
-  .quiz-entry{ padding-top:20px; padding-bottom:24px; }
-  .quiz-entry .quiz-card{ background:var(--card); border:1px solid var(--line);
+  section.quiz-entry{ padding-top:20px; padding-bottom:24px; }
+  .quiz-entry .app-features{ padding:0; }
+  .quiz-entry .quiz-card{ background:var(--card); border:1px solid var(--line); box-shadow:0 5px 0 var(--edge);
     border-radius:18px; padding:24px 20px; text-align:center; }
   .quiz-entry .quiz-label{ color:var(--blue); font-weight:800; margin:0 0 6px; }
   .quiz-entry h2{ font-size:1.35em; }
   .quiz-entry h2 span{ display:inline-block; }
   .quiz-entry .lead{ max-width:38em; margin:10px auto 18px; }
-  .quiz-entry .quiz-link{ display:inline-block; background:var(--blue); color:#fff;
-    padding:12px 22px; border-radius:999px; font-weight:800; text-decoration:none; }
-  .quiz-entry .quiz-link:hover{ background:var(--blue-deep); }
+  .quiz-entry .quiz-link{ display:inline-block; margin:5px 4px 9px; padding:12px 22px; }
+  .quiz-entry .app-features{ text-align:left; margin-top:36px; }
+  .quiz-entry .app-features h2{ text-align:left; font-size:1.5em; }
+  .quiz-entry .eyebrow{ color:var(--blue); font-weight:800; }
+  .quiz-entry .muted{ color:var(--muted); font-size:.86em; }
+  .quiz-showcase{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin:28px 0; }
+  .quiz-showcase figure{ margin:0; min-width:0; }
+  .quiz-showcase img{ display:block; width:min(100%,240px); height:auto; margin:0 auto 18px; border:1px solid var(--line); border-radius:18px; box-shadow:0 10px 24px #4a2c1233; }
+  .quiz-showcase figcaption strong{ display:block; color:var(--head); font-family:var(--round); margin-bottom:8px; }
+  .quiz-showcase figcaption span{ display:block; color:var(--muted); font-size:.9em; }
+  @media(max-width:600px){
+    .quiz-showcase{ grid-template-columns:1fr; gap:28px; }
+    .quiz-showcase figure{ display:grid; grid-template-columns:42% 1fr; gap:18px; align-items:center; }
+    .quiz-showcase img{ margin:0; }
+  }
 
-  .quiz-entry .app-features{text-align:left;margin-top:36px}.quiz-entry .app-features h2{text-align:left;font-size:1.5em}.quiz-entry .eyebrow{color:var(--blue);font-weight:800}.quiz-entry .muted{color:var(--muted);font-size:.86em}
-  .quiz-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:28px 0}.quiz-showcase figure{margin:0;min-width:0}.quiz-showcase img{display:block;width:min(100%,240px);height:auto;margin:0 auto 18px;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 32px #0003}.quiz-showcase figcaption strong{display:block;color:var(--blue);margin-bottom:8px}.quiz-showcase figcaption span{display:block;color:var(--muted);font-size:.9em}
-  @media(max-width:600px){.quiz-showcase{grid-template-columns:1fr;gap:28px}.quiz-showcase figure{display:grid;grid-template-columns:42% 1fr;gap:18px;align-items:center}.quiz-showcase img{margin:0}}
   /* ---- 更新情報（トップの抜粋・詳細は /news/） ---- */
   .home-news{ margin-top:8px; }
-  .home-news .rel{ background:var(--card); border:1px solid var(--line); border-radius:12px;
-        padding:14px 16px; margin:0 0 12px; text-align:left; }
+  .home-news .rel{ border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:0 0 12px; text-align:left; }
   .home-news .rel-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:2px; }
-  .home-news .ver{ background:var(--blue); color:#fff; font-weight:700; font-size:.8em; padding:2px 9px; border-radius:999px; }
+  .home-news .ver{ font-weight:700; font-size:.8em; padding:2px 9px; border-radius:999px; }
   .home-news .date{ color:var(--muted); font-size:.85em; }
   .home-news h3{ font-size:1.02em; margin:4px 0 6px; }
   .home-news .changes{ margin:0; padding-left:1.15em; }
   .home-news .changes li{ margin:3px 0; }
 
-  /* ---- 都道府県対抗戦（トップの告知バナー） ---- */
-  .event{ background:linear-gradient(160deg,var(--blue) 0%,var(--blue-deep) 100%);
-    border-radius:22px; overflow:hidden; box-shadow:0 14px 34px rgba(8,36,92,.35);
-    display:grid; grid-template-columns:1fr; }
+  /* ---- 色つきの大きな板（ロゴの青・緑・赤にそろえる） ---- */
+  .event,.hl,.aud{ color:#fff; border-radius:22px; box-shadow:inset 0 2px 0 #ffffff40, 0 7px 0 var(--under), 0 16px 24px #4a2c1229; }
+  .event{ background:linear-gradient(#2872b3,#1b5a92); --under:#123f68; }
+  .hl{ background:linear-gradient(#427f43,#2f6a37); --under:#1e4725; padding:34px 22px 30px; margin-top:6px; }
+  .aud{ background:linear-gradient(#bf4327,#a33319); --under:#6f200d; padding:30px 22px; text-align:center; }
+  html body :is(.event,.hl,.aud) :is(h2,h3){ color:#fff; }
+  .aud p{ margin:.3em 0; }
+  .hl .lead{ color:#fffffff2; }
+  .event{ overflow:hidden; display:grid; grid-template-columns:1fr; }
   .event .ev-img{ display:block; width:100%; height:auto; }
-  .event .ev-body{ padding:22px 24px 26px; color:#fff; text-align:center; }
-  .event .ev-badge{ display:inline-block; background:var(--accent); color:#fff; font-weight:700;
+  .event .ev-body{ padding:22px 24px 26px; text-align:center; }
+  .event .ev-badge{ display:inline-block; background:#ffe3a3; color:#5a2c00; font-weight:800;
     font-size:.82em; padding:3px 12px; border-radius:999px; margin-bottom:10px; }
-  .event .ev-body h2{ color:#fff; margin:0 0 8px; }
-  .event .ev-body p{ margin:0 0 8px; color:rgba(255,255,255,.94); }
-  .event .ev-lead{ font-size:1.15em; font-weight:800; color:#fff; margin:0 0 8px; }
+  .event .ev-body h2{ margin:0 0 8px; text-align:inherit; }
+  .event .ev-body p{ margin:0 0 8px; color:#fffffff2; }
+  html body .event .ev-body a:not(.btn){ color:#ffeab8; }
+  .event .ev-lead{ font-size:1.15em; font-weight:800; margin:0 0 8px; }
   .event .ev-date{ font-weight:700; }
-  .event .ev-beta{ font-size:.85em; color:rgba(255,255,255,.82); margin:10px 0 0; }
+  .event .ev-beta{ font-size:.85em; margin:10px 0 0; }
   @media (min-width:720px){
     .event{ grid-template-columns:1.05fr .95fr; align-items:center; }
     .event .ev-body{ text-align:left; padding:26px 30px; }
   }
+  .duo{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:18px; }
+  .duo .card{ background:#ffffff1f; border:1px solid #ffffff4d; border-radius:18px; padding:20px 18px; text-align:center; }
+  .duo .card img, .duo .card video{ height:420px; max-width:100%; object-fit:contain; border-radius:14px; box-shadow:0 8px 18px #0003; }
+  .duo h3{ margin:14px 0 6px; font-size:1.28em; }
+  .duo p{ margin:0; font-size:.94em; color:#fffffff2; text-align:left; }
+  .duo .new{ display:inline-block; background:#ffe3a3; color:#5a2c00; font-size:.7em; font-weight:800;
+              border-radius:999px; padding:2px 10px; vertical-align:middle; margin-left:6px; }
 
   /* ---- map wall (全国すべての街) ---- */
-  .wall{
-    display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr));
-    gap:8px; margin-top:8px;
-  }
+  .wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:8px; margin-top:8px; }
   .wall a{ display:block; }   /* グリッドの子はリンク。img と同じ枠を占めるように */
-  .wall img{
-    width:100%; aspect-ratio:260/280; object-fit:cover; object-position:top center;
-    border-radius:10px; background:#dfe7f2;
-    box-shadow:0 2px 8px rgba(0,0,0,.18);
-    transition:transform .12s ease, box-shadow .12s ease;
-  }
-  .wall img:hover{ transform:translateY(-3px) scale(1.03); box-shadow:0 8px 18px rgba(0,0,0,.22); }
+  .wall img{ width:100%; aspect-ratio:260/280; object-fit:cover; object-position:top center;
+    border-radius:10px; background:#dfe7f2; border:2px solid var(--card); box-shadow:0 3px 0 var(--edge);
+    transition:transform .12s ease, box-shadow .12s ease; }
+  .wall img:hover{ transform:translateY(-3px) scale(1.03); box-shadow:0 7px 12px #4a2c1240; }
   .guide-intro{ max-width:760px; margin:0 auto; color:var(--muted); line-height:1.9; }
-  .guide-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
-    list-style:none; padding:0; margin:20px 0 0; }
-  .guide-links a{ display:inline-block; padding:6px 13px; border-radius:999px;
-    background:#eef3fb; border:1px solid #d6e2f3; color:#1c4e9c;
-    text-decoration:none; font-size:.92em; }
-  .guide-links a:hover{ background:#dce8fa; }
+  .guide-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; padding:0; margin:20px 0 0; }
+  .guide-links a{ display:inline-block; padding:6px 13px; border-radius:999px; border:1px solid var(--line); text-decoration:none; font-size:.92em; }
   .wall-note{ text-align:center; color:var(--muted); font-size:.85em; margin-top:16px; }
-
-  /* ---- 目玉機能（街占い / みんなの声）を大きく ---- */
-  .hl{ background:linear-gradient(160deg,var(--blue) 0%,var(--blue-deep) 100%); border-radius:22px;
-        padding:34px 22px 30px; margin-top:6px; box-shadow:0 14px 34px rgba(8,36,92,.35); }
-  .duo{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:18px; }
-  .duo .card{ background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.28); border-radius:18px; padding:20px 18px; text-align:center; }
-  .duo .card img, .duo .card video{ height:420px; max-width:100%; object-fit:contain; border-radius:14px; box-shadow:0 8px 22px rgba(0,0,0,.28); }
-  .duo h3{ margin:14px 0 6px; font-size:1.28em; color:#fff; }
-  .duo p{ margin:0; font-size:.94em; color:rgba(255,255,255,.9); text-align:left; }
-  .duo .new{ display:inline-block; background:var(--accent); color:#fff; font-size:.7em; font-weight:800;
-              border-radius:999px; padding:2px 10px; vertical-align:middle; margin-left:6px; }
 
   /* ---- screenshots ---- */
   .shots{ display:flex; gap:16px; overflow-x:auto; padding:6px 4px 18px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
-  .shots img, .shots video{ height:520px; width:auto; border-radius:18px; scroll-snap-align:center; flex:0 0 auto; box-shadow:0 8px 24px rgba(0,0,0,.22); }
+  .shots img, .shots video{ height:520px; width:auto; border-radius:18px; scroll-snap-align:center; flex:0 0 auto; box-shadow:0 6px 16px #4a2c1240; }
   video[data-clip]{ aspect-ratio:480 / 1066; }
   .shots-land img{ height:300px; }   /* 横画面スクショは高さを抑えて横長に見せる */
 
-  /* ---- 公式PV (YouTube埋め込み) ---- */
-  .pv{ max-width:880px; margin:0 auto; aspect-ratio:16/9; }
-  .pv iframe{ display:block; width:100%; height:100%; border:0; border-radius:18px; box-shadow:0 10px 28px rgba(0,0,0,.28); }
-
-  /* ---- audience ---- */
-  .aud{ background:linear-gradient(160deg,var(--blue) 0%,var(--blue-deep) 100%); color:#fff; border-radius:18px; padding:30px 22px; text-align:center; }
-  .aud p{ margin:.3em 0; }
+  /* ---- 公式PV (YouTube埋め込み)。木の額に入れる ---- */
+  .pv{ max-width:880px; margin:14px auto 18px; padding:12px; border-radius:22px; background:var(--wood) var(--plank) 0 0/256px;
+    box-shadow:inset 0 2px 0 #ffffff66, 0 6px 0 var(--wood-line), 0 14px 22px #4a2c122e; }
+  .pv iframe{ display:block; width:100%; height:auto; aspect-ratio:16/9; border:0; border-radius:12px; }
 
   /* ---- 公式SNS ---- */
   .social{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
   .social a{ display:inline-flex; align-items:center; gap:8px; min-width:150px; justify-content:center;
               padding:13px 24px; border-radius:14px; color:#fff; font-weight:800; font-size:1.02em;
-              text-decoration:none; box-shadow:0 8px 20px rgba(0,0,0,.22); transition:transform .12s ease; }
+              text-decoration:none; box-shadow:0 5px 10px #4a2c1240; transition:transform .12s ease; }
+  html body .social a{ color:#fff; }
   .social a:hover{ transform:translateY(-3px); }
   .social .glyph{ font-size:1.15em; line-height:1; }
   .social .x{ background:#000; }
-  .social .yt{ background:#ff0000; }
+  .social .yt{ background:#e00000; }
   .social .ig{ background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); }
   .social .tt{ background:#010101; }
 
   /* ---- footer ---- */
-  footer{ border-top:1px solid var(--line); padding:28px 20px 48px; text-align:center; font-size:.9em; color:var(--muted); background:var(--bg); }
+  footer{ padding:0 20px 48px; text-align:center; font-size:.9em; }
   footer a{ margin:0 10px; }
 
   @media (max-width:640px){
-    .hero{ padding:48px 20px 34px; }
-    .leaves .leaf{ box-shadow:0 5px 14px rgba(0,0,0,.28); }
-    .hero h1{ font-size:1.75em; }
+    section{ padding:34px 0; } section.wrap{ padding:30px 20px; }
+    h2{ font-size:1.4em; }
     .feat{ grid-template-columns:1fr; }
     .duo{ grid-template-columns:1fr; }
     .shots img{ height:440px; }
     .shots-land img{ height:200px; }
     .wall{ grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:6px; }
+    .pv{ padding:8px; border-radius:16px; }
   }
-.nb{display:none}@media(max-width:560px){.nb{display:inline}}
 </style>
 <link rel="stylesheet" href="/assets/japanmap/blade-promo.css?v=20261106">
 <script defer src="/assets/japanmap/blade-promo.js?v=20261106"></script>
 </head>
 <body>
-<div class="site-links" style="background:linear-gradient(160deg,#2a64c0,#0a3478);padding:11px 18px;text-align:center;font-size:.9em"><a href="/" style="color:#fff;font-weight:800;text-decoration:none">🗾 日本地図 都市パズル</a>　<span style="opacity:.92">｜ <a href="/play/municipality/" style="color:#fff;text-decoration:none">遊ぶ</a>・<a href="/quiz/" style="color:#fff;text-decoration:none">ご当地クイズ</a>・<a href="/blade/" data-blade-placement="home_nav" style="color:#fff;text-decoration:none">🌀 都市ブレード</a>・<a href="/event/" style="color:#fff;text-decoration:none">対抗戦</a>・<a href="/players/" style="color:#fff;text-decoration:none">ランキング</a>・<a href="/videos/" style="color:#fff;text-decoration:none">プレイ動画</a>・<a href="/news/" style="color:#fff;text-decoration:none">お知らせ</a><br class="nb"><a href="/pref/" style="color:#fff;text-decoration:none">都道府県</a>・<a href="/city/" style="color:#fff;text-decoration:none">主要都市</a>・<a href="/guide/" style="color:#fff;text-decoration:none">観光ガイド</a>・<a href="/ranking/" style="color:#fff;text-decoration:none">豆知識</a></span></div>
-
-<div class="leaves" aria-hidden="true">
-    <img class="leaf" src="assets/japanmap/scatter/p1.jpg" alt="" loading="lazy" decoding="async" style="left:3%;top:2%;width:300px;opacity:0.7;--r:-28deg;--amp:7px;--rd:-3deg;--dur:7.5s;--delay:-0.0s">
-    <img class="leaf" src="assets/japanmap/scatter/p13.jpg" alt="" loading="lazy" decoding="async" style="left:-2%;top:22%;width:190px;opacity:0.64;--r:14deg;--amp:9px;--rd:4deg;--dur:8.4s;--delay:-1.7s">
-    <img class="leaf" src="assets/japanmap/scatter/p2.jpg" alt="" loading="lazy" decoding="async" style="left:5%;top:44%;width:290px;opacity:0.62;--r:33deg;--amp:11px;--rd:-5deg;--dur:9.3s;--delay:-3.4s">
-    <img class="leaf" src="assets/japanmap/scatter/p3.jpg" alt="" loading="lazy" decoding="async" style="left:-1%;top:68%;width:200px;opacity:0.6;--r:-19deg;--amp:13px;--rd:3deg;--dur:10.2s;--delay:-5.1s">
-    <img class="leaf" src="assets/japanmap/scatter/p16.jpg" alt="" loading="lazy" decoding="async" style="left:8%;top:92%;width:270px;opacity:0.56;--r:24deg;--amp:15px;--rd:-4deg;--dur:11.1s;--delay:-6.8s">
-    <img class="leaf" src="assets/japanmap/scatter/p7.jpg" alt="" loading="lazy" decoding="async" style="left:20%;top:88%;width:150px;opacity:0.54;--r:41deg;--amp:7px;--rd:5deg;--dur:12.0s;--delay:-8.5s">
-    <img class="leaf" src="assets/japanmap/scatter/p5.jpg" alt="" loading="lazy" decoding="async" style="left:24%;top:-6%;width:200px;opacity:0.6;--r:47deg;--amp:9px;--rd:-3deg;--dur:7.5s;--delay:-1.2s">
-    <img class="leaf" src="assets/japanmap/scatter/p15.jpg" alt="" loading="lazy" decoding="async" style="left:38%;top:-10%;width:150px;opacity:0.56;--r:-34deg;--amp:11px;--rd:4deg;--dur:8.4s;--delay:-2.9s">
-    <img class="leaf" src="assets/japanmap/scatter/p10.jpg" alt="" loading="lazy" decoding="async" style="left:56%;top:-8%;width:280px;opacity:0.58;--r:-44deg;--amp:13px;--rd:-5deg;--dur:9.3s;--delay:-4.6s">
-    <img class="leaf" src="assets/japanmap/scatter/p4.jpg" alt="" loading="lazy" decoding="async" style="left:72%;top:-6%;width:160px;opacity:0.56;--r:29deg;--amp:15px;--rd:3deg;--dur:10.2s;--delay:-6.3s">
-    <img class="leaf" src="assets/japanmap/scatter/p6.jpg" alt="" loading="lazy" decoding="async" style="left:92%;top:4%;width:310px;opacity:0.7;--r:31deg;--amp:7px;--rd:-4deg;--dur:11.1s;--delay:-8.0s">
-    <img class="leaf" src="assets/japanmap/scatter/p11.jpg" alt="" loading="lazy" decoding="async" style="left:97%;top:30%;width:190px;opacity:0.64;--r:-12deg;--amp:9px;--rd:5deg;--dur:12.0s;--delay:-0.7s">
-    <img class="leaf" src="assets/japanmap/scatter/p9.jpg" alt="" loading="lazy" decoding="async" style="left:94%;top:56%;width:290px;opacity:0.6;--r:-27deg;--amp:11px;--rd:-3deg;--dur:7.5s;--delay:-2.4s">
-    <img class="leaf" src="assets/japanmap/scatter/p14.jpg" alt="" loading="lazy" decoding="async" style="left:99%;top:82%;width:160px;opacity:0.56;--r:38deg;--amp:13px;--rd:4deg;--dur:8.4s;--delay:-4.1s">
-    <img class="leaf" src="assets/japanmap/scatter/p8.jpg" alt="" loading="lazy" decoding="async" style="left:82%;top:80%;width:300px;opacity:0.6;--r:17deg;--amp:15px;--rd:-5deg;--dur:9.3s;--delay:-5.8s">
-    <img class="leaf" src="assets/japanmap/scatter/p12.jpg" alt="" loading="lazy" decoding="async" style="left:92%;top:96%;width:180px;opacity:0.56;--r:-16deg;--amp:7px;--rd:3deg;--dur:10.2s;--delay:-7.5s">
-    <img class="leaf" src="assets/japanmap/scatter/p4.jpg" alt="" loading="lazy" decoding="async" style="left:54%;top:96%;width:260px;opacity:0.54;--r:-31deg;--amp:9px;--rd:-4deg;--dur:11.1s;--delay:-0.2s">
-    <img class="leaf" src="assets/japanmap/scatter/p1.jpg" alt="" loading="lazy" decoding="async" style="left:36%;top:98%;width:150px;opacity:0.52;--r:22deg;--amp:11px;--rd:5deg;--dur:12.0s;--delay:-1.9s">
-    <img class="leaf" src="assets/japanmap/scatter/p3.jpg" alt="" loading="lazy" decoding="async" style="left:17%;top:18%;width:160px;opacity:0.56;--r:36deg;--amp:13px;--rd:-3deg;--dur:7.5s;--delay:-3.6s">
-    <img class="leaf" src="assets/japanmap/scatter/p11.jpg" alt="" loading="lazy" decoding="async" style="left:83%;top:18%;width:250px;opacity:0.56;--r:-39deg;--amp:15px;--rd:4deg;--dur:8.4s;--delay:-5.3s">
-    <img class="leaf" src="assets/japanmap/scatter/p8.jpg" alt="" loading="lazy" decoding="async" style="left:15%;top:66%;width:240px;opacity:0.54;--r:-23deg;--amp:7px;--rd:-5deg;--dur:9.3s;--delay:-7.0s">
-    <img class="leaf" src="assets/japanmap/scatter/p12.jpg" alt="" loading="lazy" decoding="async" style="left:85%;top:66%;width:150px;opacity:0.54;--r:27deg;--amp:9px;--rd:3deg;--dur:10.2s;--delay:-8.7s">
-    <img class="leaf" src="assets/japanmap/scatter/p2.jpg" alt="" loading="lazy" decoding="async" style="left:30%;top:30%;width:130px;opacity:0.5;--r:-15deg;--amp:11px;--rd:-4deg;--dur:11.1s;--delay:-1.4s">
-    <img class="leaf" src="assets/japanmap/scatter/p6.jpg" alt="" loading="lazy" decoding="async" style="left:70%;top:32%;width:230px;opacity:0.5;--r:43deg;--amp:13px;--rd:5deg;--dur:12.0s;--delay:-3.1s">
-    <img class="leaf" src="assets/japanmap/scatter/p14.jpg" alt="" loading="lazy" decoding="async" style="left:32%;top:64%;width:220px;opacity:0.5;--r:31deg;--amp:15px;--rd:-3deg;--dur:7.5s;--delay:-4.8s">
-    <img class="leaf" src="assets/japanmap/scatter/p9.jpg" alt="" loading="lazy" decoding="async" style="left:68%;top:66%;width:130px;opacity:0.5;--r:-34deg;--amp:7px;--rd:4deg;--dur:8.4s;--delay:-6.5s">
-    <img class="leaf" src="assets/japanmap/scatter/p5.jpg" alt="" loading="lazy" decoding="async" style="left:50%;top:16%;width:150px;opacity:0.46;--r:-11deg;--amp:9px;--rd:-5deg;--dur:9.3s;--delay:-8.2s">
-    <img class="leaf" src="assets/japanmap/scatter/p10.jpg" alt="" loading="lazy" decoding="async" style="left:50%;top:78%;width:250px;opacity:0.46;--r:19deg;--amp:11px;--rd:3deg;--dur:10.2s;--delay:-0.9s">
-    <img class="leaf" src="assets/japanmap/scatter/p15.jpg" alt="" loading="lazy" decoding="async" style="left:43%;top:46%;width:120px;opacity:0.42;--r:45deg;--amp:13px;--rd:-4deg;--dur:11.1s;--delay:-2.6s">
-    <img class="leaf" src="assets/japanmap/scatter/p7.jpg" alt="" loading="lazy" decoding="async" style="left:58%;top:48%;width:120px;opacity:0.42;--r:-42deg;--amp:15px;--rd:5deg;--dur:12.0s;--delay:-4.3s">
-    <img class="leaf" src="assets/japanmap/scatter/p13.jpg" alt="" loading="lazy" decoding="async" style="left:24%;top:48%;width:130px;opacity:0.46;--r:-13deg;--amp:7px;--rd:-3deg;--dur:7.5s;--delay:-6.0s">
-    <img class="leaf" src="assets/japanmap/scatter/p16.jpg" alt="" loading="lazy" decoding="async" style="left:76%;top:50%;width:130px;opacity:0.46;--r:16deg;--amp:9px;--rd:4deg;--dur:8.4s;--delay:-7.7s">
-</div>
+<div class="top site-links"><a href="/">🗾 日本地図 都市パズル</a> <span>｜ <a href="/play/municipality/">遊ぶ</a>・<a href="/quiz/">ご当地クイズ</a>・<a href="/blade/" data-blade-placement="home_nav">🌀 都市ブレード</a>・<a href="/event/">対抗戦</a>・<a href="/players/">ランキング</a>・<a href="/videos/">プレイ動画</a>・<a href="/news/">お知らせ</a>・<a href="/pref/">都道府県</a>・<a href="/city/">主要都市</a>・<a href="/guide/">観光ガイド</a>・<a href="/ranking/">豆知識</a></span></div>
 
 <header class="hero">
-  <div class="hero-inner">
+  <div class="drift" aria-hidden="true"><i style="--l:1%;--s:21px;--t:21s;--d:-15s;--b:var(--bit1)"></i><i style="--l:10%;--s:21px;--t:15s;--d:-12s;--b:var(--bit2)"></i><i style="--l:22%;--s:24px;--t:15s;--d:-7s;--b:var(--bit1)"></i><i style="--l:32%;--s:25px;--t:19s;--d:-24s;--b:var(--bit2)"></i><i style="--l:40%;--s:21px;--t:19s;--d:-6s;--b:var(--bit1)"></i><i style="--l:53%;--s:20px;--t:25s;--d:-8s;--b:var(--bit2)"></i><i style="--l:62%;--s:23px;--t:17s;--d:-9s;--b:var(--bit1)"></i><i style="--l:69%;--s:33px;--t:20s;--d:-2s;--b:var(--bit2)"></i><i style="--l:82%;--s:25px;--t:25s;--d:-12s;--b:var(--bit1)"></i><i style="--l:90%;--s:22px;--t:18s;--d:-15s;--b:var(--bit2)"></i></div>
+  <div class="hero-grid">
+  <div class="hero-text">
     <h1 class="hero-logo">
       <span class="sr-only">日本地図 都市パズル</span>
-      <picture>
-        <source srcset="assets/japanmap/logo.webp" type="image/webp">
-        <img class="logo" src="assets/japanmap/logo.png" alt="日本地図 都市パズル" width="1280" height="560" fetchpriority="high">
-      </picture>
-      <img class="stamp" src="assets/japanmap/stamp.png" alt="市区町村も完璧！" width="418" height="149">
+      <img class="logo" src="/assets/japanmap/theme/logo-m.webp" srcset="/assets/japanmap/theme/logo-m.webp 640w, /assets/japanmap/theme/logo.webp 1120w" sizes="(max-width:760px) 86vw, 520px"
+           alt="日本地図 都市パズル" width="1120" height="576" fetchpriority="high">
+      <span class="stamp">市区町村も完璧！</span>
     </h1>
     <nav class="play-local" aria-label="ブラウザで遊べる地図パズル">
       <p>ブラウザで遊べる無料の地図パズル</p>
@@ -403,9 +319,45 @@
         <img class="steam" src="assets/japanmap/steam_logo.svg" alt="Steam" width="66" height="20">
       </a>
     </div>
+    <p class="hero-blade"><a href="/blade/" data-blade-placement="home_hero">🌀 都市ブレード Web版で遊ぶ →</a></p>
   </div>
-<p style="margin:18px 20px 0;text-align:center"><a href="/blade/" data-blade-placement="home_hero" style="font-weight:800">🌀 都市ブレード Web版で遊ぶ →</a></p>
-</header>
+  <div class="hero-map" aria-hidden="true">
+    <img class="base" src="/assets/japanmap/theme/map.webp" alt="" width="930" height="1055" fetchpriority="high">
+    <img class="pc" src="/assets/japanmap/theme/piece1.webp" alt="" width="89" height="73" style="--l:69.444%;--t:35.940%;--w:7.975%;--x:150%;--y:170%;--r:16deg;--d:-1s">
+    <img class="pc" src="/assets/japanmap/theme/piece2.webp" alt="" width="68" height="110" style="--l:61.828%;--t:40.126%;--w:6.093%;--x:-430%;--y:-150%;--r:-18deg;--d:.6s">
+    <img class="pc" src="/assets/japanmap/theme/piece3.webp" alt="" width="84" height="73" style="--l:42.115%;--t:54.028%;--w:7.527%;--x:110%;--y:260%;--r:-14deg;--d:2.2s">
+  </div>
+  </div>
+  <div class="town" aria-hidden="true"><b></b><b class="off"></b><img class="train" src="/assets/japanmap/theme/train.webp" alt="" width="640" height="75"></div>
+  <style>.hero{--town:url(/assets/japanmap/theme/town-spring.webp);--bit1:url(/assets/japanmap/theme/spring-bit1.webp);--bit2:url(/assets/japanmap/theme/spring-bit2.webp)}</style>
+  <script>
+  // 町の四季。いまの月の季節から始めて、次の季節の絵が読めてから入れかえる。
+  (() => {
+    const names = ['winter', 'spring', 'summer', 'autumn'], hero = document.querySelector('.hero');
+    const url = name => '/assets/japanmap/theme/' + name + '.webp';
+    const layers = hero.querySelectorAll('.town b'), drift = hero.querySelector('.drift');
+    let now = Math.floor((new Date().getMonth() + 1) % 12 / 3), top = 0;
+    const bits = name => [1, 2].forEach(n => hero.style.setProperty('--bit' + n, `url(${url(name + '-bit' + n)})`));
+    layers[0].style.setProperty('--town', `url(${url('town-' + names[now])})`);
+    layers[1].style.setProperty('--town', 'none');
+    bits(names[now]);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+    setInterval(() => {
+      // 見えていないあいだは、次の絵を読みに行かない。
+      if (document.hidden || hero.getBoundingClientRect().bottom < 0) return;
+      const next = (now + 1) % 4, image = new Image();
+      image.onload = () => {
+        now = next; top = 1 - top;
+        layers[top].style.setProperty('--town', `url(${image.src})`);
+        layers[top].classList.remove('off'); layers[1 - top].classList.add('off');
+        drift.classList.add('off');
+        setTimeout(() => { bits(names[now]); drift.classList.remove('off'); }, 500);
+      };
+      image.src = url('town-' + names[next]);
+    }, 15000);
+  })();
+  </script>
+</header><!-- /hero --><!-- /hero --><!-- /hero --><!-- /hero -->
 
 <main>
 
@@ -487,8 +439,8 @@
 </div><p class="muted">画像はアプリの画面です。プレイ記録は表示例です。日替わり・全国せいは・復習・結果共有はv2.5.3の機能です。Webでは選択式クイズを遊べます。</p>
 <p>クイズ王・出題王のランキングや、毎月1日〜25日の都道府県対抗戦にも挑戦。結果を画像とリンクで共有すれば、友達も同じクイズの選択式問題をWebで遊べます。</p></section>
 <aside class="jm-app-promo" data-promo-placement="home_quiz_features" aria-label="日本地図 都市パズルのストア案内">
-<picture class="jm-app-promo-brand"><source srcset="/assets/japanmap/logo.webp" type="image/webp">
-<img class="jm-app-promo-logo" src="/assets/japanmap/logo.png" alt="日本地図 都市パズル" width="1280" height="560" loading="lazy" decoding="async"></picture>
+<picture class="jm-app-promo-brand"><source srcset="/assets/japanmap/theme/logo-m.webp" type="image/webp">
+<img class="jm-app-promo-logo" src="/assets/japanmap/theme/logo.png" alt="日本地図 都市パズル" width="640" height="329" loading="lazy" decoding="async"></picture>
 <p class="jm-app-promo-title">パズルもクイズも、このアプリで。</p><p class="jm-app-promo-description">日本地図 都市パズルをストアでチェック。</p>
 <div class="jm-app-promo-stores">
 <a class="jm-app-promo-badge" href="https://apps.apple.com/jp/app/id6777826991" aria-label="App Storeで見る">
@@ -503,11 +455,11 @@
 <!-- 公式PV（YouTube埋め込み。mp4直置きより軽く、再生数もチャンネルに積まれる） -->
 <!-- 配信者・レビュアー募集（相互宣伝＋無料コード） -->
 <section class="wrap" style="padding-top:10px;padding-bottom:30px">
-  <div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center">
+  <div class="creators-card">
     <h2 style="margin:0 0 8px">🎥 配信者・レビュアーの方へ</h2>
     <p class="lead" style="margin:0 auto 16px;max-width:640px">
       <b>フル版（広告なし・全機能）が無料で遊べるコード</b>を配布中。さらに、<b>あなたの配信・動画をアプリ内の「プレイ動画」でプレイヤーに紹介</b>します（相互宣伝・無料・任意・承認制）。</p>
-    <a href="/creators/" style="display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:13px 24px;border-radius:12px;text-decoration:none">フル版コードをもらう・くわしく見る →</a>
+    <a class="btn" href="/creators/">フル版コードをもらう・くわしく見る →</a>
   </div>
 </section>
 <section class="wrap" style="padding-top:8px">
@@ -523,7 +475,7 @@
       <p class="ev-lead">お気に入りの県を、みんなで優勝させよう！</p>
       <p>お気に入りの都道府県を応援し、全国のプレイヤーとポイントを競うイベント。アプリのパズルやご当地クイズでチームに貢献しよう。</p>
       <p class="ev-date">開催期間：毎月1日〜25日</p>
-      <p style="margin:12px 0 0"><a href="/event/" style="display:inline-block;font-weight:800;background:var(--blue);color:#fff;padding:11px 22px;border-radius:999px;text-decoration:none;box-shadow:0 8px 18px rgba(42,100,192,.32)">🏆 結果・順位を見る（あなたの県は今、何位？）→</a></p>
+      <p style="margin:12px 0 0"><a class="btn" href="/event/">🏆 結果・順位を見る（あなたの県は今、何位？）→</a></p>
     </div>
   </div>
 </section>

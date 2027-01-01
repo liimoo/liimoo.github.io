@@ -27,9 +27,13 @@
           : h.indexOf('play.google.com') >= 0 ? 'android'
           : h.indexOf('store.steampowered.com') >= 0 ? 'steam' : '';
     if(!s) return;
-    try{ gtag('event', 'store_click', { store: s, page_path: location.pathname }); }catch(err){}
+    var promo = a.closest('[data-promo-placement]');
+    var placement = promo ? promo.getAttribute('data-promo-placement') : 'page';
+    try{ gtag('event', 'store_click', { store: s, page_path: location.pathname, placement: placement }); }catch(err){}
   }, true);
 </script>
+<link rel="stylesheet" href="/assets/japanmap/theme.css?v=2ef27f76">
+<link rel="stylesheet" href="/assets/japanmap/app-promo.css?v=20261022">
 <title>日本地図の豆知識・雑学｜市区町村の数・日本一の山と川・名産｜日本地図 都市パズル</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -38,7 +42,7 @@
 <link rel="canonical" href="https://japan-map.app/ranking/">
 <meta property="og:title" content="日本地図の豆知識・雑学｜市区町村の数・日本一の山と川・名産｜日本地図 都市パズル"><meta property="og:description" content="データで見る日本地図の豆知識。市区町村の数が多い都道府県は北海道（179）、いちばん高い山は富士山（3,776m）、町丁目が最も多い市は福島県郡山市（1,448）。全国1,741市区町村・約141,880の町丁目を収録した『日本地図 都市パズル』のデータ雑学集。">
 <meta property="og:type" content="article"><meta property="og:url" content="https://japan-map.app/ranking/">
-<meta property="og:image" content="https://japan-map.app/assets/japanmap/ogp.png">
+<meta property="og:image" content="https://japan-map.app/assets/japanmap/theme/ogp.jpg">
 <style>
 :root{color-scheme:light dark;--ink:#0f1b33;--sub:#4a5878;--page:#f4f8ff;--line:#dbe4f2;
   --blue:#2e78d2;--blue-deep:#0a3a86;--card:#fff;}
