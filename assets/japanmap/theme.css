@@ -103,11 +103,17 @@ html body .req{color:var(--ng)}
 html body .badge{background:#f3c14b;color:#3a1d00}
 html body .banner.live{background:linear-gradient(120deg,#f59a45,#e6b023);color:#3a1d00}
 
-/* ---- ページの下 = フェルトの町 ---- */
+/* ---- ページの下 = フェルトの町。眠っているのは にほるん（friend-*.webp は v3.2.0 の公開まで からっぽ） ---- */
 html body footer:not(.site-footer .container){border-top:0;color:var(--sub);opacity:1}
 html body footer::before{content:"";display:block;height:clamp(66px,11vw,110px);margin:26px calc(50% - 50vw) 16px;
-  background:url(/assets/japanmap/theme/town-foot.webp) center bottom/auto 100% repeat-x}
+  background:url(/assets/japanmap/theme/friend-sleep.webp) center bottom 3%/auto 74% no-repeat,url(/assets/japanmap/theme/town-foot.webp) center bottom/auto 100% repeat-x}
 @media(prefers-color-scheme:dark){html:not(.day) body footer::before{filter:brightness(.62) saturate(.9)}}
+
+/* ---- にほるんのいる所（ほかに、上のフェルトの町と、トップの地図の横） ----
+   絵は v3.2.0 の公開まで からっぽ（tools/lp_theme.py --nihorun が入れかえる）。文字とは重ねない。 */
+html body main.wrap:has(.municipal-picker)>header{background:url(/assets/japanmap/theme/friend-piece.webp) right 8px bottom/auto 100px no-repeat}
+@media(max-width:760px){html body main.wrap:has(.municipal-picker)>header{background-position:right 2px top 1px;background-size:auto clamp(34px,11vw,46px)}}
+@media(min-width:900px){html body .site-header~main>.hero{max-width:none;padding-right:min(34%,330px);background:url(/assets/japanmap/theme/friend-think.webp) right 20px center/auto min(88%,230px) no-repeat}}
 
 /* ---- ストア案内（app-promo.css の上に重ねる） ---- */
 html body .jm-app-promo{background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 5px 0 var(--edge)}
