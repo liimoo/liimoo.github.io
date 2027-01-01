@@ -3,8 +3,18 @@
 #game { --blue: #2a64c0; --line: #bdcee6; --slot: #d6dae2; --slot-line: #7d8aa1;
   position: relative; display: grid; gap: 8px; justify-items: center; color: #18365d; text-align: center; }
 #game [hidden], #puzzle-screen [hidden] { display: none !important; }
-#game button { min-height: 44px; padding: 5px 18px; color: #204a82; border: 1px solid var(--line); border-radius: 26px; background: white; cursor: pointer; font: inherit; font-size: .9rem; font-weight: 650; }
+#game .entry-buttons { display: grid; grid-template-columns: auto minmax(0, 22rem); align-items: center; justify-content: center; gap: 10px; width: 100%; }
+#game .back { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+#game .back:hover { border-color: var(--blue); }
+@media (min-width: 640px) {
+  /* The start button stays in the middle, the way back at the left edge. */
+  #game .entry-buttons { grid-template-columns: 1fr minmax(0, 22rem) 1fr; }
+  #game .back { justify-self: start; }
+  #game .entry-buttons .primary { grid-column: 2; }
+}
+#game button, #game .back { min-height: 44px; padding: 5px 18px; color: #204a82; border: 1px solid var(--line); border-radius: 26px; background: white; cursor: pointer; font: inherit; font-size: .9rem; font-weight: 650; }
 #game button.primary { width: min(100%, 22rem); min-height: 56px; border: 0; color: white; background: #ff8b1a; box-shadow: 0 3px 0 #c86200; font-size: 1.15rem; font-weight: 800; letter-spacing: .04em; }
+#game button.primary span { display: inline-block; white-space: nowrap; } /* 個数の途中で折り返さない */
 #game button:disabled { opacity: .6; cursor: default; }
 #game #load-message { margin: 0; font-size: .85rem; }
 #game #load-message:empty { display: none; }

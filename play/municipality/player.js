@@ -22,7 +22,9 @@
   const courseName = game.dataset.name || document.querySelector("h1")?.textContent || "地図パズル";
   const picker = Array.from(document.querySelectorAll(".crumb a")).pop(); // the page that lists this course
 
-  game.innerHTML = `<button type="button" class="primary" id="game-start">パズルを始める</button>
+  game.innerHTML = `<div class="entry-buttons">
+      <a class="back" id="game-back" hidden>‹ もどる</a>
+      <button type="button" class="primary" id="game-start">パズルを始める</button></div>
     <button type="button" id="game-restart" hidden>最初から遊ぶ</button>
     <p role="status" id="load-message"></p>
     <svg id="map-preview" role="img" aria-label="これから組み立てる地図"></svg>`;
@@ -31,6 +33,19 @@
   const restart = document.getElementById("game-restart");
   const loadMessage = document.getElementById("load-message");
   const preview = document.getElementById("map-preview");
+  if (picker) {
+    const back = document.getElementById("game-back");
+    back.href = picker.href;
+    back.setAttribute("aria-label", `選ぶ画面（${picker.textContent}）にもどる`);
+    back.hidden = false;
+    // Coming from the list, really go back: the list is still scrolled to the same place.
+    back.addEventListener("click", event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (document.referrer !== picker.href || history.length < 2 || history.state?.puzzle) return;
+      event.preventDefault();
+      history.back();
+    });
+  }
 
   let course = null;
   async function fetchCourse() {
@@ -85,8 +100,8 @@
     preview.setAttribute("viewBox", [box[0]-padding, box[1]-padding, box[2]+2*padding, box[3]+2*padding].join(" "));
     drawPieces(preview, pieces, placed);
     preview.toggleAttribute("hidden", false);
-    start.textContent = complete ? "もう一度遊ぶ"
-      : placed.size ? `つづきから遊ぶ（${placed.size} / ${pieces.length}）` : "パズルを始める";
+    start.innerHTML = complete ? "もう一度遊ぶ"
+      : placed.size ? `つづきから遊ぶ<span>（${placed.size} / ${pieces.length}）</span>` : "パズルを始める";
     restart.hidden = !placed.size || complete;
   }
   loadCourse().then(data => {
@@ -746,9 +761,9 @@
 
     // ---- Fingers and the mouse on the map
     // A tap places the selected shape, one finger pans and two fingers zoom.
-    function placeAt(clientX, clientY) {
+    function placeAt(clientX, clientY, touch) {
       if (selected === null) return;
-      if (shapes[selected].isPointInFill(toMap(clientX, clientY))) place(selected);
+      if (tapFits(selected, clientX, clientY, touch)) place(selected);
       else say("もう少し！ " + pieces[selected].name + "と同じ形を探しましょう。");
     }
     function boardFingers() {
@@ -787,7 +802,7 @@
       if (!boardPointers.delete(event.pointerId)) return;
       const tap = !boardGesture.moved;
       beginBoardGesture();
-      if (tap) placeAt(event.clientX, event.clientY);
+      if (tap) placeAt(event.clientX, event.clientY, event.pointerType !== "mouse");
     };
     board.onpointercancel = board.onlostpointercapture = event => {
       if (boardPointers.delete(event.pointerId)) beginBoardGesture();
@@ -873,6 +888,31 @@
       const minimum = Math.min(32 * Math.sqrt(20 / pieces.length) / fit.scale, typicalNeighbor * 1.5);
       const near = pieces.length > 1 ? Math.max(neighbors[index] * .35, minimum) * scale : 0;
       return Math.max(near, touch ? 12 : 4, Math.min(26, Math.min(w, h) * scale * .32));
+    }
+    // The web has no ranking, so it forgives more than the app: up to half as far again, and more
+    // for a large piece. Only while the right slot is the nearest empty one of about its size or
+    // larger; widening the distance alone lets twice as many wrong neighbours through.
+    const extents = pieces.map(piece => { const [, , w, h] = focusOf(piece); return Math.sqrt(w * h); });
+    function nearestSlot(index, dx, dy, touch) {
+      const scale = camera.scale, off = Math.hypot(dx, dy);
+      const reach = Math.min(72, Math.max(snapDistance(index, touch) * 1.5, extents[index] * scale * .35));
+      if (off > Math.max(reach, touch ? 20 : 12)) return false;
+      const x = centers[index][0] + dx / scale, y = centers[index][1] + dy / scale;
+      return !centers.some(([a, b], i) => i !== index && !placed.has(i) && extents[i] >= extents[index] * .5
+        && Math.hypot(a - x, b - y) * scale <= off);
+    }
+    // A tap may also land just outside the shape, but not on another empty slot.
+    function tapFits(index, clientX, clientY, touch) {
+      const inside = (i, x, y) => shapes[i].isPointInFill(toMap(x, y));
+      if (inside(index, clientX, clientY)) return true;
+      const at = toScreen(...centers[index]);
+      if (nearestSlot(index, clientX - at.x, clientY - at.y, touch)) return true;
+      const around = Array.from({length: 24}, (_, i) => {
+        const angle = i * Math.PI / 6, reach = (touch ? 14 : 6) * (i < 12 ? .5 : 1);
+        return [clientX + Math.cos(angle) * reach, clientY + Math.sin(angle) * reach];
+      });
+      return around.some(([x, y]) => inside(index, x, y))
+        && !pieces.some((_, i) => i !== index && !placed.has(i) && inside(i, clientX, clientY));
     }
     function anchorAt(thumbnail, piece, event) {
       const [x, y, w, h] = focusOf(piece);
@@ -984,7 +1024,8 @@
       const x = drag.toX, y = drag.toY - drag.lift, rect = board.getBoundingClientRect();
       if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return false;
       const target = drag.anchor.matrixTransform(layer.getScreenCTM());
-      return Math.hypot(x-target.x, y-target.y) <= snapDistance(drag.index, drag.touch);
+      const dx = x - target.x, dy = y - target.y;
+      return Math.hypot(dx, dy) <= snapDistance(drag.index, drag.touch) || nearestSlot(drag.index, dx, dy, drag.touch);
     }
     tray.onpointerdown = event => {
       const button = event.target.closest("button[data-piece]");
