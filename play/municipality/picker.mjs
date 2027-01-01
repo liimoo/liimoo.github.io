@@ -11,7 +11,8 @@ const map = panel.querySelector('#selection-map');
 const caption = panel.querySelector('#map-caption');
 const field = panel.querySelector('#region-search');
 const list = panel.querySelector('.course-list');
-const cards = Array.from(list.querySelectorAll('a'));
+const wholes = panel.querySelector('.whole-list'); // 全国・県全体・市全体. Not on the map.
+const cards = Array.from(panel.querySelectorAll('.whole-list a, .course-list a'));
 const byShapeName = new Map(cards.map(card => [card.dataset.mapName, card]));
 const results = panel.querySelector('#picker-results');
 const searchStatus = panel.querySelector('#picker-search-status');
@@ -230,7 +231,7 @@ async function search() {
   results.replaceChildren();
   searchStatus.hidden = !query;
   results.hidden = true;
-  list.hidden = false;
+  list.hidden = wholes.hidden = false;
   if (!query || !national) {
     let count = 0;
     for (const card of cards) {
@@ -244,14 +245,14 @@ async function search() {
   }
 
   searchStatus.textContent = '検索中…';
-  list.hidden = true;
+  list.hidden = wholes.hidden = true;
   try {
     const rows = await namesIndex();
     if (version !== searchVersion) return;
     const matched = rows.filter(([, name, reading, pref]) =>
       normalize(pref + name).includes(query) || normalize(reading).includes(query));
     if (!matched.length) {
-      list.hidden = false;
+      list.hidden = wholes.hidden = false;
       searchStatus.textContent = '0件です。町名は検索できません。市区町村名で検索するか、地図や一覧から選んでください。';
       return;
     }
@@ -259,8 +260,9 @@ async function search() {
     for (const [code, name, reading, pref] of matched.slice(0, 100)) {
       const li = document.createElement('li');
       const anchor = document.createElement('a');
-      anchor.href = base + code + '/';
+      anchor.href = code.startsWith('/') ? code : base + code + '/';
       for (const [tag, text] of [['small', pref], ['strong', name], ['small', reading]]) {
+        if (!text) continue;
         const node = document.createElement(tag);
         node.textContent = text;
         anchor.append(node);
@@ -274,7 +276,7 @@ async function search() {
       matched.length + '件中100件を表示。地名を続けて入力してください。' : matched.length + '件';
   } catch {
     if (version !== searchVersion) return;
-    list.hidden = false;
+    list.hidden = wholes.hidden = false;
     searchStatus.textContent = '全国検索を読み込めませんでした。都道府県から選べます。';
   }
 }

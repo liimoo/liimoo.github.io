@@ -20,6 +20,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const eventName = game.dataset.event || "municipal_puzzle";
   const courseName = game.dataset.name || document.querySelector("h1")?.textContent || "地図パズル";
+  const picker = Array.from(document.querySelectorAll(".crumb a")).pop(); // the page that lists this course
 
   game.innerHTML = `<button type="button" class="primary" id="game-start">パズルを始める</button>
     <button type="button" id="game-restart" hidden>最初から遊ぶ</button>
@@ -651,13 +652,14 @@
         <p id="clear-time"></p>
         <div class="play-buttons"><button type="button" class="primary" id="again">もう一度</button>
           <button type="button" id="see-map">地図を見る</button>
-          <button type="button" id="clear-close">ページにもどる</button></div>`, "クリア");
+          ${picker ? '<button type="button" id="clear-next">ほかのパズルを選ぶ</button>' : ""}</div>`, "クリア");
       el("clear-time").textContent = "タイム " + clockText(elapsed) + (autoUsed ? "（自動モード使用）" : "");
       const promo = document.getElementById("clear-promo");
       if (promo) card.firstElementChild.append(promo.content.cloneNode(true));
       click("again", () => { closePanel(); reset(); });
       click("see-map", closePanel);
-      click("clear-close", leave);
+      // Take the place of the game in the history, so that going back shows this page and not the game.
+      if (picker) click("clear-next", () => { close(); location.replace(picker.href); });
     }
     function reset() {
       setAuto(false);

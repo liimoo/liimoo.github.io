@@ -50,7 +50,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://japan-map.app/assets/japanmap/ogp.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "広島市の地図パズル（8区）", "description": "広島市の全8区（中区・佐伯・南区…）をドラッグして地図を完成させる無料のブラウザパズル。インストール不要、地理学習にも。", "url": "https://japan-map.app/play/hiroshima/", "genre": ["パズル", "教育"], "gamePlatform": "Web browser", "applicationCategory": "GameApplication", "operatingSystem": "Any (web browser)", "inLanguage": "ja", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "publisher": {"@type": "Organization", "name": "LIMO", "url": "https://japan-map.app/"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://japan-map.app/"}, {"@type": "ListItem", "position": 2, "name": "遊ぶ", "item": "https://japan-map.app/play/"}, {"@type": "ListItem", "position": 3, "name": "広島市の地図パズル（8区）", "item": "https://japan-map.app/play/hiroshima/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://japan-map.app/"}, {"@type": "ListItem", "position": 2, "name": "パズルを選ぶ", "item": "https://japan-map.app/play/municipality/"}, {"@type": "ListItem", "position": 3, "name": "広島県", "item": "https://japan-map.app/play/municipality/pref/34/"}, {"@type": "ListItem", "position": 4, "name": "広島市", "item": "https://japan-map.app/play/municipality/34100/"}, {"@type": "ListItem", "position": 5, "name": "広島市の地図パズル（8区）", "item": "https://japan-map.app/play/hiroshima/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "広島市の地図パズルは無料で遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。インストールも会員登録も不要で、ブラウザだけで何度でも無料で遊べます。"}}, {"@type": "Question", "name": "ピースは全部でいくつありますか？", "acceptedAnswer": {"@type": "Answer", "text": "全8区です。すべて正しい位置に置くとクリアになります。"}}, {"@type": "Question", "name": "スマートフォンでも遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "遊べます。始めると画面いっぱいに地図が開くので、ピースを指でドラッグして置いてください。2本指で地図を拡大できます。"}}, {"@type": "Question", "name": "むずかしいときはどうすればいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "「ヒント」を押すと、選んだピースの場所が色で分かります。「自動」をONにすると、タップするだけでピースがはまります（1ピースごとに30秒がタイムに足されます）。"}}, {"@type": "Question", "name": "途中でやめても続きから遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。同じブラウザなら、次に開いたときに続きから遊べます。"}}, {"@type": "Question", "name": "もっと細かい単位でも遊べますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。ブラウザで市区町村を選ぶと、町・字などの形を組み合わせて遊べます。政令指定都市は区を選んでください。一部の町村では国勢調査の基本単位区を使います。"}}]}</script>
 <style>
   :root{ color-scheme: light dark;
@@ -65,6 +65,8 @@
     margin:0; color:var(--ink); background:var(--page); line-height:1.7; -webkit-font-smoothing:antialiased; }
   .wrap{ max-width:760px; margin:0 auto; padding:0 14px; }
   .top{ padding:14px 0 2px; } .top a{ color:var(--blue); font-weight:700; text-decoration:none; }
+  .crumb{ padding:4px 0 0; color:var(--muted); font-size:.86em; }
+  .crumb a{ display:inline-block; padding:4px 0; color:var(--blue); font-weight:700; }
   header.pg{ text-align:center; padding:6px 0 2px; }
   header.pg h1{ font-size:1.4em; color:var(--blue); margin:0 0 3px; }
   .course-info .intro{ text-align:center; color:var(--muted); font-size:.92em; max-width:600px; margin:4px auto 0; }
@@ -94,11 +96,12 @@
 </style>
 <link rel="stylesheet" href="/play/municipality/game.css?v=59b5f4f2">
 <script defer src="/play/municipality/sound.js?v=00b4f145"></script>
-<script defer src="/play/municipality/player.js?v=738ebe17"></script>
+<script defer src="/play/municipality/player.js?v=f4c6bb4b"></script>
 </head>
 <body>
   <div class="wrap">
-    <div class="top"><a href="/">🗾 トップ</a>・<a href="/play/">遊ぶ</a>・<a href="/quiz/">ご当地クイズ</a>・<a href="/event/">対抗戦</a>・<a href="/players/">ランキング</a>・<a href="/videos/">プレイ動画</a>・<a href="/news/">お知らせ</a><br class="nb"><a href="/pref/">都道府県</a>・<a href="/city/">主要都市</a>・<a href="/guide/">観光ガイド</a>・<a href="/ranking/">豆知識</a></div>
+    <div class="top"><a href="/">🗾 トップ</a>・<a href="/play/municipality/">遊ぶ</a>・<a href="/quiz/">ご当地クイズ</a>・<a href="/event/">対抗戦</a>・<a href="/players/">ランキング</a>・<a href="/videos/">プレイ動画</a>・<a href="/news/">お知らせ</a><br class="nb"><a href="/pref/">都道府県</a>・<a href="/city/">主要都市</a>・<a href="/guide/">観光ガイド</a>・<a href="/ranking/">豆知識</a></div>
+    <nav class="crumb" aria-label="パンくず"><a href="/play/municipality/">パズルを選ぶ</a> <span aria-hidden="true">/</span> <a href="/play/municipality/pref/34/">広島県</a> <span aria-hidden="true">/</span> <a href="/play/municipality/34100/">広島市</a></nav>
     <header class="pg">
       <h1>広島市の地図パズル（8区）</h1>
     </header>

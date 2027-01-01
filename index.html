@@ -166,7 +166,7 @@
   .faq .qa{ padding:15px 2px; border-bottom:1px solid rgba(128,128,128,.22); }
   .faq .qa h3{ margin:0 0 6px; font-size:1.05em; }
   .faq .qa p{ margin:0; opacity:.9; line-height:1.75; }
-  .play-local{ width:min(100%,530px); padding:18px 12px 8px; margin:20px auto 24px;
+  .play-local{ width:min(100%,530px); padding:18px 12px 14px; margin:20px auto 24px;
     background:color-mix(in srgb,var(--bg) 94%,transparent); border-radius:22px;
     border:1px solid var(--line); box-shadow:0 8px 26px #12376e20; text-shadow:none; }
   .play-local p{ margin:0; font-size:clamp(.92rem,4vw,1.18rem); font-weight:750; }
@@ -182,12 +182,8 @@
   .site-links{ position:relative; z-index:1; transform:translateZ(0); }
   .site-links a{ white-space:nowrap; }
   @media (prefers-color-scheme:dark){
-    .hero .play-levels a,.hero a[data-blade-placement]{ color:#b6d9ff; }
+    .hero a[data-blade-placement]{ color:#b6d9ff; }
   }
-  .play-levels{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
-    column-gap:1.2em; border-top:1px solid var(--line); margin:12px auto 0; padding-top:4px; }
-  .play-levels a{ display:inline-flex; align-items:center; min-height:44px; font-weight:700;
-    font-size:clamp(.8rem,3.4vw,.95rem); text-underline-offset:4px; }
   .badges{ display:flex; gap:14px; justify-content:center; align-items:center; flex-wrap:wrap; }
   .badge-link{ display:inline-block; transition:transform .12s ease; line-height:0; }
   .badge-link:hover{ transform:translateY(-2px); }
@@ -338,7 +334,7 @@
 <script defer src="/assets/japanmap/blade-promo.js?v=20261106"></script>
 </head>
 <body>
-<div class="site-links" style="background:linear-gradient(160deg,#2a64c0,#0a3478);padding:11px 18px;text-align:center;font-size:.9em"><a href="/" style="color:#fff;font-weight:800;text-decoration:none">🗾 日本地図 都市パズル</a>　<span style="opacity:.92">｜ <a href="/play/" style="color:#fff;text-decoration:none">遊ぶ</a>・<a href="/quiz/" style="color:#fff;text-decoration:none">ご当地クイズ</a>・<a href="/blade/" data-blade-placement="home_nav" style="color:#fff;text-decoration:none">🌀 都市ブレード</a>・<a href="/event/" style="color:#fff;text-decoration:none">対抗戦</a>・<a href="/players/" style="color:#fff;text-decoration:none">ランキング</a>・<a href="/videos/" style="color:#fff;text-decoration:none">プレイ動画</a>・<a href="/news/" style="color:#fff;text-decoration:none">お知らせ</a><br class="nb"><a href="/pref/" style="color:#fff;text-decoration:none">都道府県</a>・<a href="/city/" style="color:#fff;text-decoration:none">主要都市</a>・<a href="/guide/" style="color:#fff;text-decoration:none">観光ガイド</a>・<a href="/ranking/" style="color:#fff;text-decoration:none">豆知識</a></span></div>
+<div class="site-links" style="background:linear-gradient(160deg,#2a64c0,#0a3478);padding:11px 18px;text-align:center;font-size:.9em"><a href="/" style="color:#fff;font-weight:800;text-decoration:none">🗾 日本地図 都市パズル</a>　<span style="opacity:.92">｜ <a href="/play/municipality/" style="color:#fff;text-decoration:none">遊ぶ</a>・<a href="/quiz/" style="color:#fff;text-decoration:none">ご当地クイズ</a>・<a href="/blade/" data-blade-placement="home_nav" style="color:#fff;text-decoration:none">🌀 都市ブレード</a>・<a href="/event/" style="color:#fff;text-decoration:none">対抗戦</a>・<a href="/players/" style="color:#fff;text-decoration:none">ランキング</a>・<a href="/videos/" style="color:#fff;text-decoration:none">プレイ動画</a>・<a href="/news/" style="color:#fff;text-decoration:none">お知らせ</a><br class="nb"><a href="/pref/" style="color:#fff;text-decoration:none">都道府県</a>・<a href="/city/" style="color:#fff;text-decoration:none">主要都市</a>・<a href="/guide/" style="color:#fff;text-decoration:none">観光ガイド</a>・<a href="/ranking/" style="color:#fff;text-decoration:none">豆知識</a></span></div>
 
 <div class="leaves" aria-hidden="true">
     <img class="leaf" src="assets/japanmap/scatter/p1.jpg" alt="" loading="lazy" decoding="async" style="left:3%;top:2%;width:300px;opacity:0.7;--r:-28deg;--amp:7px;--rd:-3deg;--dur:7.5s;--delay:-0.0s">
@@ -386,13 +382,9 @@
       <img class="stamp" src="assets/japanmap/stamp.png" alt="市区町村も完璧！" width="418" height="149">
     </h1>
     <nav class="play-local" aria-label="ブラウザで遊べる地図パズル">
-      <p>町・字で遊べる無料の地図パズル</p>
-      <a class="town-cta" href="/play/municipality/">全国の街を選んで遊ぶ</a>
-      <small><span>全国1,741自治体</span> <span>1,892コース</span> <span>計142,200ピース</span></small>
-      <div class="play-levels">
-        <a href="/play/japan/">全国47都道府県</a>
-        <a href="/play/list/">県内の市区町村・政令市の区</a>
-      </div>
+      <p>ブラウザで遊べる無料の地図パズル</p>
+      <a class="town-cta" href="/play/municipality/">地図を選んで遊ぶ</a>
+      <small><span>日本全国</span> <span>47都道府県</span> <span>1,741市区町村</span> <span>全1,961コース</span></small>
     </nav>
     <div class="badges">
       <a class="badge-link" href="https://apps.apple.com/jp/app/id6777826991" aria-label="App Storeでダウンロード">
@@ -640,8 +632,9 @@
     <a href="/play/kitakyushu/" title="北九州市の区パズルをブラウザで遊ぶ"><img src="assets/japanmap/wall/sp_S40100.jpg" alt="北九州市の区パズル" loading="lazy" decoding="async"></a>
     <a href="/play/fukuoka/" title="福岡市の区パズルをブラウザで遊ぶ"><img src="assets/japanmap/wall/sp_S40130.jpg" alt="福岡市の区パズル" loading="lazy" decoding="async"></a>
     </div>
-    <p class="wall-note" style="margin-top:22px"><b>ブラウザですぐ遊べる：都道府県ごとの市区町村パズル</b></p>
+    <p class="wall-note" style="margin-top:22px"><b>ブラウザですぐ遊べる：全国と、都道府県ごとの市区町村パズル</b></p>
     <ul class="guide-links">
+      <li><a href="/play/japan/">全国47都道府県</a></li>
       <li><a href="/play/pref-hokkaido/">北海道</a></li>
       <li><a href="/play/pref-aomori/">青森県</a></li>
       <li><a href="/play/pref-iwate/">岩手県</a></li>
@@ -690,7 +683,7 @@
       <li><a href="/play/pref-kagoshima/">鹿児島県</a></li>
       <li><a href="/play/pref-okinawa/">沖縄県</a></li>
     </ul>
-    <p class="wall-note">県のタイルから市区町村の名産や見どころを調べられます。<br><a href="/play/municipality/">地元の町・字のパズル</a>は、政令指定都市では遊びたい区を選んでください。</p>
+    <p class="wall-note">県のタイルから市区町村の名産や見どころを調べられます。<br><a href="/play/municipality/">地元の町・字のパズル</a>は、政令指定都市では遊びたい区を選んでください。<br><a href="/play/list/">東京23区・政令市もふくむパズル一覧</a></p>
     <p style="text-align:center;margin-top:16px"><a href="/pref/" style="font-weight:700">▶ 都道府県別に市区町村を見る（47都道府県ガイド）</a></p>
   </div>
 </section>

@@ -22,10 +22,19 @@
 #map-caption { margin:0; padding:4px 10px; color:#38546d; font-size:.78rem; }
 #map-caption:empty { padding:0; }
 .picker-sidebar { grid-area:sidebar; min-height:0; overflow:auto; overscroll-behavior:contain; border-right:1px solid #b0c6d9; padding:7px; }
-.picker-sidebar :is(.course-list,#picker-results) { display:grid; grid-template-columns:1fr; list-style:none; gap:6px; margin:0; padding:0; }
-.picker-sidebar :is(.course-list,#picker-results) a { display:flex; flex-direction:column; justify-content:center; gap:1px; width:100%; min-height:58px; height:100%; padding:5px; background:linear-gradient(#fff,#f5f7fa); border:1px solid #acbfce; border-radius:8px; box-shadow:0 2px 0 #c0cfdb; text-align:center; text-decoration:none; color:#1f4055; overflow-wrap:anywhere; line-height:1.4; }
-.picker-sidebar :is(.course-list,#picker-results) a:is(:hover,:focus-visible) { outline:2px solid #39825c; background:#e3f6e9; outline-offset:-2px; }
+.picker-sidebar :is(.whole-list,.course-list,[id=picker-results]) { display:grid; grid-template-columns:1fr; list-style:none; gap:6px; margin:0; padding:0; }
+.picker-sidebar :is(.whole-list,.course-list,[id=picker-results]) a { display:flex; flex-direction:column; justify-content:center; gap:1px; width:100%; min-height:58px; height:100%; padding:5px; background:linear-gradient(#fff,#f5f7fa); border:1px solid #acbfce; border-radius:8px; box-shadow:0 2px 0 #c0cfdb; text-align:center; text-decoration:none; color:#1f4055; overflow-wrap:anywhere; line-height:1.4; }
+.picker-sidebar :is(.whole-list,.course-list,[id=picker-results]) a:is(:hover,:focus-visible) { outline:2px solid #39825c; background:#e3f6e9; outline-offset:-2px; }
 .picker-sidebar small { display:block; font-size:.69rem; font-weight:500; color:#486477; }
+/* [id=…] above keeps these lists equally specific, so the cards below can differ.
+   全国・県全体・市全体: these start one puzzle. The cards marked .more open another list. */
+.picker-sidebar .whole-list { margin-bottom:8px; }
+.picker-sidebar .whole-list a { border-color:#d98a35; background:linear-gradient(#fff3dd,#ffdda8); box-shadow:0 2px 0 #d9a468; color:#4d2b06; }
+.picker-sidebar .whole-list a:is(:hover,:focus-visible) { background:#ffe9c4; outline-color:#b3610d; }
+.picker-sidebar .whole-list small { color:#6b4518; }
+.picker-sidebar .whole-list span { align-self:center; margin-top:2px; padding:0 8px; border-radius:10px; background:#fff; color:#8a4300; font-size:.72rem; font-weight:700; white-space:nowrap; }
+.picker-sidebar .course-list a.more { position:relative; padding-inline:13px; }
+.picker-sidebar .course-list a.more::after { content:""; position:absolute; right:7px; top:50%; width:6px; height:6px; margin-top:-4px; border:solid #4b83b3; border-width:2px 2px 0 0; transform:rotate(45deg); }
 #picker-search-status { font-size:.8rem; margin:.35rem 0; color:#39576b; }
 @media(max-width:560px) {
   .picker-layout { grid-template-columns: minmax(97px,30%) minmax(0,1fr); height:clamp(316px,100svh - 250px,590px); }
